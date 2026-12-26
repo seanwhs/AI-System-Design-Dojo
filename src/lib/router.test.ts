@@ -18,3 +18,11 @@ test("breaker opens, then allows one probe", () => {
   b.report(true);
   expect(b.allow()).toBe(true);
 });
+test("one deadline covers all attempts and a truncated one is not blamed", async () => {
+  const hang = () => new Promise<string>(() => {});
+  const second = new Breaker(1);
+  const started = Date.now();
+  await classify("x", [{ id: "a", breaker: new Breaker(), call: hang }, { id: "b", breaker: second, call: hang }], 60, 80);
+  expect(Date.now() - started).toBeLessThan(115);
+  expect(second.allow()).toBe(true);
+});
