@@ -1,0 +1,8 @@
+@import "tailwindcss";
+:root { color-scheme: light dark; }
+body { max-width: 44rem; margin: auto; padding: 1.5rem; line-height: 1.6; }
+a { text-decoration: underline; }
+h1 { font-size: 1.75rem; font-weight: 700; margin: 1rem 0; }
+input { border: 1px solid; border-radius: 4px; padding: .25rem .5rem; width: 8rem; }
+label { display: flex; justify-content: space-between; margin: .5rem 0; }
+select { border: 1px solid; border-radius: 4px; margin-left: .5rem; } label[for="profile"] { display: inline; }
