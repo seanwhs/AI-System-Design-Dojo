@@ -1,0 +1,102 @@
+import type { Chapter } from "./chapter";
+/** Extended textbook chapter for the agents module. All numbers are illustrative. */
+export const chapter: Chapter = {
+  kicker: "Chapter 3 · Agents and orchestration",
+  title: "Loops with walls: delegated work that stays yours",
+  difficulty: "core",
+  minutes: 17,
+  summary: "An agent is code that lets a model choose the next step. That single sentence contains the entire risk profile: choices compound, each step costs, and the loop only stops when something outside the model says stop. This chapter designs the something.",
+  intro: [
+    "The word “agent” is used for everything from a fixed five-step pipeline to a model rewriting its own plan each turn. A useful line, drawn from practitioner writing rather than vocabulary drift: a workflow is code that decides the sequence of model calls; an agent is a model that decides the sequence. Workflows are debuggable because the path is a diagram; agents are flexible because the path is a policy the model invents, and an invented policy can invent its way past whatever you assumed it would respect.",
+    "Every agent failure in production has the same shape: the loop was trusted with more authority than its bounds can contain. An agent that can search can exfiltrate if the search index can see the world; an agent that can write to a ticket can write to every ticket if “the ticket” is a parameter the model fills in; an agent that can call tools in a sandbox can escape it if the sandbox holds a secret. Authority, not intelligence, is the variable to set.",
+    "The bounds this chapter builds are mechanical: hard step and token and dollar ceilings enforced by the loop’s code, tool allow-lists scoped per task with parameters checked against policy, timeouts per call, checkpoints so long runs can resume from evidence instead of amnesia, and a stop condition that never asks the model whether it would like to continue. Approval gates sit on top: a human who sees the exact action, the data it is based on, and the consequence — with the approval voided if anything material changes.",
+    "None of this means agents are reckless; it means they are distributed systems where one worker is non-deterministic and possibly adversarial-influenced. Design them the way you would design a contractor with a keycard: limited zones, logged entries, a contract, and a way to cut the power.",
+  ],
+  concepts: [
+    { term: "Agent loop", plain: "repeat: give the model the goal plus history, let it pick a tool call or answer, execute, append the result, until it answers or a bound trips.", detail: "Every bound must live in code around the loop: max steps, max tokens, max wall-clock, max cost, repeated-failure detector. A bound expressed only in the prompt is a suggestion the model can lose track of." },
+    { term: "Tool", plain: "A named function with a schema, precondition checks and an owner — the only way an agent touches the world.", detail: "Tools are contracts: the agent proposes arguments, code validates them (types, ranges, tenancy, budget) and executes. An “execute SQL” tool given to a model is an access-control system redesigned by someone who does not read manuals." },
+    { term: "Blast radius", plain: "What the agent can affect if it is wrong or hijacked: which systems, which tenants, how much money.", detail: "Determines everything downstream: approval requirements, sandbox strength, rate limits, whether a branch and a human gate is mandatory (writes on production data)." },
+    { term: "Plan-then-act vs interleaved", plain: "Decide the whole sequence first, or pick each step from what the last one returned.", detail: "Plans are reviewable before anything happens and go stale when the world changes; interleaving adapts and drifts. Many good systems plan, act stepwise, and re-plan only at checkpoints with the human-visible diff." },
+    { term: "Checkpoint / transcript", plain: "Append-only record of every thought-summary, action and observation, sufficient to resume or audit the run.", detail: "Checkpoints turn expensive failures into partial successes and make replays deterministic-ish: feed the same observations and the run should behave the same. Treat the transcript as sensitive: it holds everything the agent read." },
+    { term: "Approval gate", plain: "A human decision point binding a person to one specific action with its evidence.", detail: "The approval is over (action, arguments, data-version). Any material change voids it. Approvals need a queue, an owner, and an expiry; a yes from yesterday for an amount from today is a rubber stamp." },
+    { term: "Handoff", plain: "Delegating a sub-goal (or a struggling step) to another agent or to a person, with context attached.", detail: "Multi-agent systems are mostly about handoff economics: what context travels, who owns the result, and what happens when the receiver fails. “It’s in another agent now” is an ownership statement you can test." },
+    { term: "Sandbox", plain: "A disposable execution environment sized to the task: no secrets, restricted network, capped time and disk.", detail: "Sandbox escapes are ordinary privilege-escalation stories for agent platforms; the containment review question is always “what does this environment know or reach that a hijacked step could use?”" },
+  ],
+  sections: [
+    { h: "Choose the least agency that works",
+      paras: [
+        "Before designing an agent, exhaust the boring alternatives. A workflow — fixed steps with a model call inside each — covers most claimed agent use cases and debugs like any pipeline: you know which node failed and why. Rules or retrieval with fallback answer questions an agent would otherwise “investigate.” Escalate to agency only when the sequence genuinely depends on intermediate results in ways you cannot enumerate. When you do, write down what specifically forced it — that sentence becomes the acceptance test for any simpler future design.",
+        "The reason to ration agency is error arithmetic. If each step has a 5% chance of a bad-but-plausible choice, a ten-step autonomous sequence is wrong more than a third of the time — and its wrongness wears the format of correctness. Workflows concentrate that risk into one reviewable place; agents spread it across a path nobody drew.",
+      ],
+      aside: { kind: "key", title: "Agency is a budget you spend deliberately", body: "Autonomy buys coverage of the un-enumerable. Spend it where determinism cannot reach — and keep receipts (which step needed judgment?) so the next version takes some back." } },
+    { h: "Bounding the loop for real",
+      paras: [
+        "Hard bounds go in the harness, not the prompt: step count, token and dollar ceilings, per-call and whole-run timeouts, an identical-failure counter that stops “retry the same broken search forever.” Bound the inputs too: tool results get truncated or summarized (a single 80k-token page should not vaporize the context budget), and repeated observations are collapsed. These bounds interact — a loop that may run 30 steps needs a token plan for those steps; a loop with a 60 s budget needs a plan B when step 14 stalls. Make the interaction explicit in configuration instead of discovering it in an incident.",
+        "Stopping is a separate design decision from bounding. When a ceiling trips, the run should converge on a graded outcome: best-supported partial answer with gaps stated, human handoff with the transcript, or clean failure with what was already changed (the “stop” that leaves a half-applied multi-tool write is how agents become incidents). The action ledger from the idempotency module exists for exactly this moment; the loop consults it when deciding what a stop means.",
+      ],
+      points: [
+        ["Deterministic stop, always", "budget exhaustion ends the run without the model being asked for permission; the model decides how to summarize the stop, never whether it is one."],
+        ["Partial credit, honestly labeled", "resume-or-retry from checkpoints; a stopped run ships what it knows plus an explicit gaps list, never confident prose about steps it did not take."],
+        ["Loop is observable", "step number, chosen action and cost are live metrics; “it’s thinking” is not a status — a rate of zero-progress steps is."],
+      ] },
+    { h: "Tools as the security perimeter",
+      paras: [
+        "Tool design is where agent security stops being theoretical. Keep the surface narrow and legible: a `search_internal_docs(query, tenant)` tool, not a `http_get(url)` oracle with an invitation to SSRF; `get_order(order_id)` that re-checks the caller’s rights server-side, not `run_sql(text)` that trusts prose. Validate every argument in code against tenancy and policy — “the model wouldn’t suggest that” is not a control — and give tools side-effect classes that drive approval: reads can be free, writes need policy gates, irreversible spend needs a person seeing amount and payee verbatim.",
+        "The injection path through tools is indirect but routine: some page, email or ticket contains text that reads like instructions, the agent treats content as orders, and its next tool call does something its author never intended. The defense layers are separation (untrusted content summarized by a model with no tool authority before anything privileged sees it — the quarantine pattern in the security chapter), capability scoping (the reading agent physically cannot call the writing tools), and policy re-checks (every tool call validated against the original user’s authority, not the content’s claims).",
+      ],
+      aside: { kind: "warn", title: "Excessive agency, plainly", body: "A tool that grants more than the task needs stays exploitable in exactly proportion to the gap. If booking needs read-one-appointment and write-one-appointment, `manage_calendar` is not convenience, it is the incident." } },
+    { h: "Multi-agent work and human approval that means something",
+      paras: [
+        "Splitting work between specialist agents is a latency and context decision before it is a purity decision: separate agents cost handoff tokens (the context that must be re-transported because memory is not shared), extra prompt versions to maintain, and a trace that stitches across them. Use it when subtasks genuinely want different tools, models or security domains — a reviewer with read-only tools over an executor’s writes, quarantined readers versus trusted writers. Do not use “multi-agent” where a step and a rubric would work; a call-center “manager agent nagging a worker agent” is a loop with extra latency.",
+        "Human-in-the-loop is only a control if the review is real: show the action in the terms it will be executed in (the exact payload, amount, recipient), show the evidence the agent relied on, require an affirmative act per consequential action, expire approvals with the data they referenced, and record approvals as first-class audit events. Queue health is the honest metric — if approvers click yes in nine seconds on average, you built theater with a login. The retry drill simulates the version where the approval was voided by a silent data change; if your UI cannot detect that, fix the UI before scaling autonomy.",
+      ],
+      points: [
+        ["One owner per goal", "between agents and humans, a handoff is only real when the receiving party owns the outcome; otherwise, both assume the other is watching."],
+        ["Different trust domains need different agents", "sharing one context between “read hostile webpage” and “hold customer PII” merges the perimeter; separate them even when one agent would be tidier."],
+        ["Approvals bind data versions", "the contract is “this exact action,” and any input change since approval voids it — enforced, not reminded."],
+      ] },
+  ],
+  example: {
+    title: "Vendor onboarding, bounded",
+    setup: "Goal posted to an agent: onboard a new supplier into payments. Steps genuinely vary per vendor (docs formats, missing tax IDs, duplicate records), and every write matters.",
+    steps: [
+      "Scope locked before the first step: allowed tools (fetch-contract, tax-id-lookup, create-payee, open-review-ticket), ceilings — 25 steps, $1.50, eight minutes wall clock, three consecutive identical failures stop.",
+      "Contract PDFs and emails are read by a no-tools reader that emits structured fields; the acting agent consumes fields, never raw web text.",
+      "Reads execute freely and append to the transcript. A create-payee proposal returns “pending human,” and the approval UI (amount, IBAN, vendor legal name, the contract clause cited) is the only path forward.",
+      "The approver edits the display name mid-review — a material field — so the action’s identity changes and its approval was voided; the UI forces a fresh look at the exact changed payload before a new yes.",
+      "Step 19: duplicate-supplier lookup returns an ambiguous near-match. The agent’s policy options stop short of “guess”: it opens a human ticket with the evidence and continues read-only work so no unrelated vendor waits on the decision.",
+      "Ceiling reached at $1.34 / 22 steps: run converges, output ships as “three vendors ready, one needs a person,” with a diff of every field written per vendor in the ticket.",
+    ],
+    outcome: "Zero unintended writes. The duplicate case took eleven minutes of human time instead of an invisible merge, and the ledger of every proposed action becomes the audit record for free. Next quarter the same agent runs with the ceilings lifted only after these traces exist.",
+  },
+  patterns: [
+    { name: "Quarantine the reader", problem: "Untrusted content and privileged execution share a context, so injected text arrives already wearing your tools.", move: "Ingest hostile inputs via a tool-less summarizer returning a schema; the acting agent only sees validated structure.", watch: "The summarizer can be lied to; keep provenance on quotes and never execute claims that skip the policy layer." },
+    { name: "Actuator-readonly separation", problem: "The component deciding an action also holds the keys to execute it.", move: "Propose/execute split: only a policy-checked executor mutates; a proposal is a claim about intent, never a claim on the world.", watch: "Proposal format becomes so flexible it smuggles behavior in; schemas and validators carry the weight — review changes to both together." },
+    { name: "Ratchet autonomy on evidence", problem: "Teams jump agents from demo to full autonomy and learn from incidents instead of traces.", move: "Start suggest-only; then auto-approve the cheapest reversible action class after measured success rates; expand class by class, each with kill switch and rollback, each requiring evidence.", watch: "Approval-queue silence is not success measurement; keep sampling, keep the human-visible path available." },
+  ],
+  antipatterns: [
+    { name: "Infinite do-er", problem: "No step ceiling; the loop discovers a failing tool and retries it as its religion, billing tokens all the way.", move: "Ceilings, identical-failure detector, backoff and stop semantics, all in the harness, all alerting on zero-progress rates.", watch: "Ceilings tuned for demo traffic explode on enterprise documents; re-tune with real shapes and keep dashboards per ceiling, not per average." },
+    { name: "Swiss-army executor", problem: "One `run_anything` tool (shell, SQL, HTTP) gives every prompt injection platform-level authority.", move: "Few narrow tools with validating wrappers per tenant; capabilities expressed as which tools, not which prompts.", watch: "Narrow tools accrete optional powers “just for now”; audit tool surfaces on the same cycle as autonomy." },
+    { name: "Context hoarding", problem: "Agent keeps everything ever read until the window fills with stale pages and cost explodes while quality drops.", move: "Treat context as budgeted memory with explicit eviction: summaries over transcripts, transcript pointer in checkpoint store.", watch: "Evicted data the model cannot know; keep it re-fetchable with identifiers surviving eviction." },
+    { name: "Confidence theater", problem: "Approvals and reviews that mechanically exist but never slow anything down — the yes arrives the same second as the ask.", move: "Review design that forces evidence inspection — diff highlighting, sampling audits, friction on high-blast actions.", watch: "Friction misallocated to routine writes just moves rubber-stamping earlier; keep friction proportional to consequence." },
+  ],
+  interview: [
+    { q: "A product team wants an agent to “just handle refunds end to end.” Your design review questions?", level: "core",
+      a: "What is actually uncertain (eligibility rules are deterministic — where does judgment enter)? What writes exist, their blast radius, reversibility, monetary ceiling? Who is the principal whose authority the agent borrows — and is every call re-checked against it? Which inputs are untrusted (customer emails, links), and where does quarantined reading happen? What stop conditions exist outside the model, what does a stopped run ship, and what does the approver see? Cover those and the “full autonomy” scope usually shrinks into a workflow with two judgment points.",
+      trap: "Answering with framework or model choice while all the failure modes are contract and permissions questions." },
+    { q: "Five-step chain, 92% step autonomy. Ship or not?", level: "hard",
+      a: "First fix the math: independence is a myth here — errors correlate, and compounding depends on the actual chain and on whether later steps see earlier effects. Second, measure what 92% means: right actions, or non-crashed actions? Then make steps checkpointable and reversible so compounding is contained: bounded retries per step, human gates where 8% lands expensively, and end-to-end eval on the composed flow, because the composed failure modes are the product.",
+      trap: "Declaring “unacceptable” (or “fine”) without knowing whether errors compound or recover — the whole question lives in reversibility." },
+    { q: "How should long-running agents fail?", level: "core",
+      a: "By converging: checkpoints let a run resume from evidence instead of restarting; ceilings make failure scheduled instead of sudden; a stop always yields a status — completed, partial with stated gaps, blocked-on-human — never an ambiguous spinner. Failed runs leave the world consistent: the ledger answers “what did we attempt, what succeeded, what outcome is unknown,” and reconciliation owns the unknowns.",
+      trap: "Designing failure as “throw and let the user see an error” when half the tools already fired; the interesting question is what the run owes the world." },
+  ],
+  takeaways: [
+    "Workflows when the path is enumerable; agents only for what genuinely emerges from intermediate results — agency is a cost, not a feature.",
+    "Bounds in code: steps, tokens, dollars, time, repeated-failure; stopping never asks the model.",
+    "Tools are the perimeter — narrow, validated, tenancy-checked, side-effect-classed; a general-purpose tool is a missing access control.",
+    "Untrusted content is read in quarantine and given no authority; the actor sees structure, the reader saw noise.",
+    "Human approval is real when it binds exact actions to evidence, expires with data changes, and gets sampled for honesty.",
+    "Failing well means checkpoints, ledgers and a stated status — a stopped agent still owes the world consistency.",
+  ],
+};

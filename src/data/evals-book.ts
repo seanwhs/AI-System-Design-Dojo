@@ -1,0 +1,101 @@
+import type { Chapter } from "./chapter";
+/** Extended textbook chapter for the evals module. All numbers are illustrative. */
+export const chapter: Chapter = {
+  kicker: "Chapter 6 · Evaluation and testing",
+  title: "Proving it got better, in a system that can fail quietly",
+  difficulty: "core",
+  minutes: 17,
+  summary: "Evals are the unit tests of a system whose “correct” is statistical, whose failures are silent, and whose releases are changes to text. This chapter builds the ladder from deterministic checks to human judgment, then spends equal time on the part every demo skips: turning evals into release gates that survive pressure.",
+  intro: [
+    "Traditional testing assumes the program is wrong in ways the specification can describe. An AI product is “wrong” in ways the specification itself argues about, its correctness can differ per tenant and per day, and the artifact under test — prompts, models, retrieval indexes — changes on schedules owned by different teams. Saying “we need evals” is like saying “we need confidence intervals”: true, and approximately zero design guidance. This chapter treats evaluation as an engineering system with layers, owners, budgets and failure modes of its own.",
+    "The organizing idea is a pyramid. The base is cheap, deterministic checks that run on every change: the output parses, citations point at passages that were actually supplied, no tool was called outside the allow-list, refusal and abstention formats hold. The middle layers measure quality in bulk: golden-set metrics (recall@k, groundedness, rubric pass rates) computed by mechanical graders and model judges, always with the paired-comparison discipline, because two runs of a stochastic system on the same inputs will differ and you need to know whether a difference is signal. The top is human judgment: sampling, escalations, annotations with rubrics and inter-rater care — expensive, slow and the only thing that ultimately defines what “good” was allowed to mean.",
+    "Model judges deserve their own warning label. The judge paper found strong agreement with human preferences under careful conditions — and systematic failures alongside it: position bias (favoring the first answer shown), verbosity bias (preferring longer), self-enhancement (preferring the model’s own writing style). Judges are measurement instruments, and instruments get calibrated: against human labels, periodically, with the judge’s own prompt and model version pinned like code. A judge nobody has calibrated in six months is a thermometer you are not allowed to trust being used to sign off on the weather.",
+    "The final third of this chapter is about gates. Evaluations that inform nobody change nothing; an eval regime earns its cost by halting releases, triggering rollbacks, and feeding production failures back into its own golden set. That implies decisions most teams defer: which numbers are stop-level, who may waive them, what “not enough regressions” means numerically, and how a 3% slice collapse interacts with a 1% overall gain. The unglamorous truth: the engineering is mostly in writing those rules down before the release that needs them.",
+  ],
+  concepts: [
+    { term: "Golden set", plain: "A versioned collection of inputs with expected-quality references, used as the yardstick for every change.", detail: "Built from real traffic (stratified by intent, tenant, language, length), labeled with dual annotation and disagreement adjudication, refreshed on a schedule, and held out (never used to tune prompts) — otherwise it becomes an overfitted memory with a dashboard." },
+    { term: "Deterministic checks", plain: "Mechanical validation of output: schema, citations-resolve, policy allow-lists, forbidden content.", detail: "These are tests, not opinions: fast enough for every commit, stable enough to alert on. Most “silent failures” in production are missing deterministic checks, not missing judgment." },
+    { term: "LLM-as-judge", plain: "Scoring outputs by asking a model, usually against a rubric, sometimes pairwise.", detail: "Scales judgment but inherits bias: position, verbosity, self-enhancement. Mitigate structurally (swap positions, score both ways), by pinning (model+prompt+decoding), and by calibration against human labels with a scheduled recheck." },
+    { term: "Pairwise comparison", plain: "Judging A-vs-B rather than absolute scores, because comparative judgments are steadier.", detail: "Run both orders; agreement between orders is itself a quality signal of the judge. A/B is what release reviews actually ask (“is the new thing worse?”), so evals should answer in that grammar." },
+    { term: "Confidence interval", plain: "The range a metric could honestly move given sample size; without one, “0.89 → 0.91” is noise in a costume.", detail: "On n=200 samples a ±7pt band is ordinary. Compare systems with paired tests (same inputs), not overlapping eyeballs, and size the eval budget to the smallest difference you would act on." },
+    { term: "Regression gate", plain: "The rule that a change may ship only if named metrics hold: overall floors and per-slice floors, on frozen eval pins.", detail: "Pin = exact versions (model, prompt, index, judge, dataset). Gate = stop-number (what halts) + warn-number (what starts a conversation). Written before the release, waived by a named role with a recorded reason." },
+    { term: "Uplift over baselines", plain: "Measuring the whole system against trivial alternatives (keyword search, extract-first, “let me connect you”).", detail: "The number that kills vanity features: if a regex or a lookup table matches the model on the golden metric, shipping the model buys variance, not quality — and you now know that, cheaply." },
+    { term: "Online signals", plain: "Ground truth leaking from production: escalations, thumbs, citation clicks, retry-and-rephrase rates, ticket reopenings.", detail: "Biased but real. They lag offline evals and disagree with them informatively — offline pass / online complaint means the golden set drifted, which is the signal to refresh it, not to argue with users." },
+    { term: "Judge calibration", plain: "Periodic re-measurement of the judge against fresh human labels: agreement, and where it deviates.", detail: "Track agreement per rubric and per slice; the judge version itself becomes part of a regression pin. A recalibration that moves pass-rates 4pt is a release-review event, not a footnote." },
+  ],
+  sections: [
+    { h: "Designing the golden set like data",
+      paras: [
+        "A golden set is a dataset with an owner, and datasets die without one. Stratify against your traffic mix (support intents, languages, lengths, tenant archetypes), oversample the tail deliberately — the slices a global average hides are the ones incidents find — and hold out a frozen reserve no prompt ever saw, for the argument “your evals are overfitted.” Labeling needs two humans and a rubric with disagreement escalation; single-annotator “expected: helpful” labels measure the annotator, and rubrics without anchors (what a 3 looks like versus a 4, with examples) measure nothing at all.",
+        "Version everything: the inputs, the labels, the rubric text and the sampling rules that produced it. “Passed last month” is a statement about some prior artifact; eval pins exist so pass means *this* model with *this* prompt against *these* labels. And refresh on a schedule from current traffic — model providers shift behavior silently, user phrasing trends, and documents change under you; a golden set older than two quarters is a museum.",
+      ],
+      aside: { kind: "key", title: "The eval budget is a statistics budget", body: "n per slice must resolve the smallest difference you would act on, or the slice number is decoration. If you care about a 3-point facilities-tenant change, the sample for that slice needs to actually see 3 points — the drill catches teams that gate on slices of 40." } },
+    { h: "Deterministic first, judgment second",
+      paras: [
+        "Order your layers by cost and trust. Schema and policy validators run on every commit and every response in production (the same code, sampled), and their alerts page; they catch the failure class that most worries users — confident nonsense-shaped output, broken citations, unauthorized tool calls. Only then do judgment layers move numbers. The discipline is “a judge may rank, never release”: a release gate needs at least one mechanical invariant (groundedness via citation-resolve, pass-rate floors, abstention rates) alongside the judge score, because a judge is itself a stochastic component inside your test pipeline.",
+        "This ordering also organizes debugging. When the judge drops, the deterministic layer tells you whether output *legality* broke (prompt regression, version skew) or only *quality* changed (drift, retrieval recall). Teams without the mechanical floor spend their regressions arguing whether the judge is broken when the answer is in the parser logs.",
+      ],
+      points: [
+        ["Same code, two places", "validators in the release path and inline in production (sampled); a gate with an untested bypass in serving is theatre."],
+        ["Abstention is scored", "“not in the documents” counted against the labeled abstain class: a system that always answers is failing an unmeasured test."],
+        ["Failures become fixtures", "every production incident contributes golden cases and a deterministic check or the incident repeats with new styling."],
+      ] },
+    { h: "Judges without self-deception",
+      paras: [
+        "Running a judge seriously means engineering around its documented biases. Pairwise scoring runs both orders and treats order-disagreement as abstain; rubric prompts avoid length-correlated phrasing and pin decoding (greedy, fixed seed where available); the judge’s system prompt and model version are release-pinned, with a changelog entry whenever either moves. Then the calibration loop: a monthly re-check of fresh human labels against judge verdicts, reporting agreement per rubric and per slice — and when a slice shows disagreement, that slice’s gate temporarily routes through human review until the rubric or the judge changes.",
+        "There is a quieter bias to design against: the judge is optimized inside the same organization that ships the model. “Make the metric pass” pressure reaches judges first because they are text. Structural defenses: judge prompts live with eval data, not with feature teams; gate thresholds are owned by a quality role; judge changes require the same review as model changes. None of this makes judgment objective — it makes manipulation visible.",
+      ],
+      aside: { kind: "warn", title: "Self-enhancement is the whole genre of the risk", body: "Models prefer their own style. Judge model from the same family as the product model inflates your numbers in exactly the direction that flatters the release. Use a different-family judge for gates, or accept a discount factor measured empirically — measured, not vibes." } },
+    { h: "Gates, canaries and the feedback loop",
+      paras: [
+        "A gate is a written rule (or its config equivalent): what runs on every change, what blocks promotion, what blocks full rollout, and what pages after release. Concretely: PRs move the offline gate (golden deltas + deterministic checks); canaries carry shadow scoring and online metrics with a slice-aware stop-number; post-release, sampled online traffic feeds judge scoring whose failures propose new golden cases. Each step has an owner and a recorded waiver path — the waiver, not the gate, is what makes it real: a threshold nobody may waive is a threshold someone will quietly disable.",
+        "Offline-online disagreement is a feature to schedule attention to, not a bug to argue: online complaint rising while offline holds means the golden set is stale (refresh from recent traffic); offline improving while online holds means the set no longer discriminates (add harder cases). The loop closes when incident postmortems output eval fixtures alongside action items — the dojo drills exist precisely because detection failures teach better than slideware.",
+      ],
+      points: [
+        ["Report intervals, always", "every eval number ships with its confidence band and sample size; review cultures that act on point estimates deserve the false alarms they get."],
+        ["Cost per eval cycle matters", "judge calls at fleet scale are a line item the economics module tracks; a nightly full-suite that nobody reads is a subscription to fiction."],
+        ["Release gates version everything", "judge included; “passed with old judge” after a model swap is a sentence that belongs in postmortems, not PR descriptions."],
+      ] },
+  ],
+  example: {
+    title: "Refusing a good-looking release",
+    setup: "A new support prompt reports +2.2pt overall helpfulness on the judge suite. The release review opens a dashboard nobody expects to read, because it looks bad at first: facilities-tenant slice −4.1pt, wide confidence interval.",
+    steps: [
+      "Check the size: the slice has n=180, a −95% CI of roughly [−8.9, 0.7] — directionally scary, statistically shruggable. Two decisions, not one: is it worse, and would we ship “probably slightly worse here, clearly better everywhere else”?",
+      "Check the mechanism instead of the number: the new prompt answers facilities short-form (golden cases are terse), but a paired spot-check of 40 slice cases shows the old answer cited the policy document and the new one synthesized from a neighbor’s FAQ. Citation-resolution fails deterministically on 6/40 — so the pattern exists, it is not judge noise.",
+      "Rule interpretation: the gate’s floor (“no slice may lose citation integrity”) stops the release regardless of CI width, because the floor exists to bind slice-tail risk that the average is blind to.",
+      "Fix path: 40 new golden cases from the slice (dual-labeled, added to the frozen reserve), re-run both versions with paired bootstrap, slice recovers to parity while the overall gain holds — the shipped number is now *measured*, not hoped-for.",
+      "Retro: the near-miss becomes a canary alert rule (slice-level integrity rate, stop-number agreed by name), and the review meeting takes ninety seconds because the rules were written down before anyone cared.",
+    ],
+    outcome: "Two things improved: a bad release died quietly in review, and the suite is 40 cases harder for the next one. The eval system’s actual output was neither a number nor a block — it was a better eval and a written rule.",
+  },
+  patterns: [
+    { name: "Pin the whole call", problem: "“Passed evals” after swapping model, prompt, index or judge independently — a claim about an unrepeatable artifact.", move: "Release pins record every versioning surface (model, prompt, retrieval index, judge, dataset hashes); gate results attach to the pin, and the pin is what deploys and rolls back.", watch: "Config drift outside pins (a flag flipped in serving); audit pins against live config regularly or the pin is fiction." },
+    { name: "Pairwise + both orders", problem: "Absolute judge scores that swing with decoding, phrasing, or the judge’s model version.", move: "Gate decisions on A/B versus current best, both presentation orders, disagree = abstain; report win-rate deltas with paired CIs.", watch: "Ties hide regressions; keep the per-order disagreement rate visible as a judge-health metric." },
+    { name: "Failure-to-fixture pipeline", problem: "Escalations and bad-case reports evaporate into tickets; the next release fails identically.", move: "Every confirmed production failure proposes a golden case plus (where possible) a deterministic check, reviewed weekly by the eval owner.", watch: "Golden-set inflation with correlated cases; cap per theme and prune on the frozen reserve’s discrimination value." },
+  ],
+  antipatterns: [
+    { name: "Ad hoc vibes eval", problem: "“I tried ten questions and it looks better” deciding multi-tenant rollouts.", move: "Anything gating production moves through the pin, dataset and CI pipeline; ten hand-typed questions remain demos, never evidence.", watch: "Teams inventing “quick A/Bs” outside the suite under deadline pressure is a culture signal, not a measurement method." },
+    { name: "One-number dashboard", problem: "A helpfulness score as the sole release signal, drifting while users churn.", move: "Layered gates (deterministic + slice metrics + online signals); investigate any layer that stops disagreeing with the others.", watch: "Metric gaming at every layer eventually reaches the judge; rotate hidden slices and audit with human re-scores." },
+    { name: "Judge as oracle", problem: "Judge pass-rates treated as truth; judge prompt edited until complaints stop appearing in the metric.", move: "Judges calibrated monthly against fresh human labels with recorded drift; gate waivers require the human sample regardless of judge confidence.", watch: "Silent provider model updates are judge drift too — version-pin providers where you can, discount them where you cannot." },
+  ],
+  interview: [
+    { q: "“A/B eval pass; complaints up after rollout.” What is happening, and what do you change?", level: "core",
+      a: "The suite stopped matching the traffic it certifies: drifted golden set, unweighted slices dominating totals, gate metrics that lag user pain (escalations, rephrase-rates), or judge drift from a provider update between run and release. Changes: refresh from recent traffic and re-stratify, make slices stop-able in config, add online-feedback fixtures, and schedule judge calibration — the meta-skill is treating offline-online divergence as telemetry about your eval, not about users being wrong.",
+      trap: "Defending the gate (“complaints are anecdotal”) instead of investigating why a supposedly predictive number stopped predicting." },
+    { q: "Design the release gate for a model version upgrade.", level: "hard",
+      a: "Pin everything. Offline: deterministic checks, golden deltas with paired CIs at slice granularity, judge (different family, pinned) win-rate vs incumbent, abstention integrity. Rollout: cohort canary with shadow scoring on captured inputs, live slice floors and stop numbers (citation-resolve, refusal format, null-rate), cost and latency guard per stage. Post: sampled online judgment into the weekly fixture review. Waivers named. Each number with owners; each rule rehearsed on a real regression.",
+      trap: "Listing datasets while ignoring the social machinery the gate is made of: waiver routes, stop authority, window sizes that cover a usage cycle." },
+    { q: "How small is too small for an eval set?", level: "core",
+      a: "Start from the decision: 80% pass rate ±11pp on n=50 can’t tell you anything worth shipping — fine for triage or regression smoke; gates that move product need bands tight enough around the smallest actionable delta. Budget from that, and if slices starve (n=40 facilities) gate on the slice’s deterministic invariants instead of its rates. Sample size never fixes representativeness either: 500 unstratified easy cases are a large, comfortable blind spot.",
+      trap: "Refusing all numbers from n=60, or trusting all of them — the question is “what decision does this band support?”" },
+  ],
+  takeaways: [
+    "Evals are a layer cake with different rules per layer: deterministic checks certify legality, bulk judgment measures quality, human labels define what quality was.",
+    "No eval number without its interval and its pin: versions, dataset hash and sample size travel with every claim.",
+    "Golden sets are living datasets: traffic-stratified, tail-oversampled, dual-labeled, frozen reserves, scheduled refresh — or they quietly measure the past.",
+    "Judges are instruments that drift, bias and get optimized; they need calibration loops and different-family gating, not faith.",
+    "A gate is a written social contract: stop-numbers, slice floors, named waivers, tested bypasses — before the launch, not during.",
+    "Production failure → golden case is the only compounding flywheel; every postmortem should leave a fixture behind.",
+  ],
+};
