@@ -11,6 +11,7 @@ const body = Inter({ subsets: ["latin"], variable: "--font-body-sans", display: 
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-body-mono", display: "swap" });
 
 export const metadata = {
+  authors: [{ name: "Sean Wong" }],
   title: { default: "AI System Design Dojo", template: "%s · AI System Design Dojo" },
   description: "A working textbook for production AI systems: control plane, retrieval, agents, idempotency, inference, evaluation, security, economics and observability — with long-form chapters, architecture diagrams, architecture decision records, calculators, incident drills and capstone briefs.",
   keywords: ["AI system design", "LLM infrastructure", "RAG", "agents", "architecture decision records", "SLOs", "inference serving"],

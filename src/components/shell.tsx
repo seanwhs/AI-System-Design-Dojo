@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Activity, BookMarked, BookOpen, Bot, Calculator, ClipboardCheck, Coins, Cpu, Database, Gauge, GitPullRequest, GraduationCap, Library, FileText, Repeat, Scale, Search, Shield, Siren, Trophy } from "lucide-react";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 const groups = [
-  ["Explore", [["/", "Overview", Library], ["/paths/", "Learning paths", GraduationCap], ["/glossary/", "Glossary", BookMarked], ["/search/", "Search", Search]]],
+  ["Explore", [["/", "Overview", Library], ["/paths/", "Learning paths", GraduationCap], ["/field-guide/", "Failure field guide", Siren], ["/about/", "About the author", BookOpen], ["/glossary/", "Glossary", BookMarked], ["/search/", "Search", Search]]],
   ["Practice", [["/labs/", "Calculators", Calculator], ["/arena/", "Trade-off arena", Scale], ["/grader/", "Design grader", ClipboardCheck], ["/capstones/", "Capstones", Trophy]]],
   ["Modules", [["/modules/control-plane/", "Control plane", Gauge], ["/modules/retrieval/", "Retrieval", Database], ["/modules/agents/", "Agents", Bot], ["/modules/idempotency/", "Idempotency", Repeat], ["/modules/inference/", "Inference", Cpu], ["/modules/evals/", "Evaluation", BrainIcon], ["/modules/security/", "Security", Shield], ["/modules/economics/", "Economics", Coins], ["/modules/observability/", "Observability", Activity]]],
   ["Records", [["/adr/", "Decision records", GitPullRequest], ["/references/", "References", FileText]]],
@@ -44,6 +44,7 @@ function Nav() {
   </Sidebar>;
 }
 const NAMES: Record<string, string> = {
+  about: "About the author", "field-guide": "Failure field guide",
   modules: "Modules", labs: "Calculators", arena: "Trade-off arena", grader: "Design grader", capstones: "Capstones",
   paths: "Learning paths", glossary: "Glossary", domains: "Domains", cases: "Incident drills", search: "Search",
   adr: "Decision records", references: "References",
@@ -51,7 +52,7 @@ const NAMES: Record<string, string> = {
   inference: "Inference", evals: "Evaluation", security: "Security", economics: "Economics", observability: "Observability",
   retry: "Destructive retry", grounding: "Grounding regression", contradiction: "Contradiction", drift: "Silent drift", queue: "Overload collapse", "kv-cache": "KV-cache memory",
 };
-const CRUMB_ROUTES = new Set(["arena", "grader", "capstones", "labs", "paths", "search", "glossary", "adr", "references"]);
+const CRUMB_ROUTES = new Set(["arena", "grader", "capstones", "labs", "paths", "search", "glossary", "adr", "references", "about", "field-guide"]);
 function Crumbs({ path }: { path: string }) {
   const parts = path.split("/").filter(Boolean).slice(0, 2);
   return <nav aria-label="Breadcrumb" className="min-w-0 truncate text-sm text-muted-foreground">
@@ -89,6 +90,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         <div>
           <p className="font-semibold text-foreground">AI System Design Dojo</p>
           <p className="mt-1 text-muted-foreground">A failure-first textbook for the machine around the model. Nine connected chapters, five drills, nine capstones.</p>
+          <p className="mt-2 text-muted-foreground">By <Link href="/about/">Sean Wong</Link>, Singapore.</p>
         </div>
         <nav aria-label="Learn"><p className="font-semibold text-foreground">Learn</p>
           <ul className="mt-2 space-y-1">{([["/paths/", "Learning paths"], ["/glossary/", "Glossary"], ["/search/", "Search"], ["/references/", "References"]] as const).map(([h, t]) => <li key={h}><Link href={h}>{t}</Link></li>)}</ul>

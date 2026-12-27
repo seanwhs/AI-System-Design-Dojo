@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DOMAINS, DOMAIN_META, ids } from "@/lib/domain-graph";
@@ -38,8 +37,8 @@ const howTo = [
 export default function Home() {
   return <>
     <section className="hero">
-      <Badge variant="secondary">Production AI engineering · a working textbook</Badge>
-      <h1>Design AI systems that <span className="gradient-text">fail safely</span></h1>
+      <p className="byline">A working textbook by <Link href="/about/">Sean Wong</Link></p>
+      <h1>Design AI systems that fail safely</h1>
       <p className="lede !text-inherit opacity-90">Nine connected chapters on the machine around the model — control plane, retrieval, agents, idempotency, inference, evaluation, security, economics and observability — with {figCount + 12} architecture diagrams, {ADRS.length} decision records, live calculators, incident drills and capstone briefs. Written for engineers who have to defend the design, not just ship the demo.</p>
       <div className="mt-5 flex flex-wrap gap-2">
         <Button asChild><Link href="/paths/" data-slot="cta">Choose a learning path</Link></Button>
@@ -47,8 +46,12 @@ export default function Home() {
         <Button asChild variant="ghost"><Link href="/adr/" data-slot="cta3">Browse the decision records</Link></Button>
         <Button asChild variant="ghost"><Link href="/glossary/" data-slot="cta4">Glossary</Link></Button>
       </div>
+      <h2 className="path-title">Follow one request, and see what has to hold</h2>
+      <ol className="path">{([["control-plane", "Route", "Which version answers?"], ["retrieval", "Retrieve", "Is the evidence right?"], ["agents", "Act", "What may it do?"], ["evals", "Verify", "Is the result good?"], ["observability", "Observe", "Would you know if not?"]] as const).map(([s, t, q]) => <li key={s}><Link href={`/modules/${s}/`} data-slot="path"><strong>{t}</strong><span>{q}</span></Link></li>)}</ol>
       <div className="mt-7 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">{stats.map(([n, l]) => <div key={l} className="hero-stat"><strong>{n}</strong><span>{l}</span></div>)}</div>
     </section>
+
+    <Link href="/field-guide/" data-slot="guide" className="tile"><span className="tile-title block">Something already broken? Open the failure field guide</span><span className="tile-desc block">Nine symptoms with likely causes and first moves, plus a pilot-to-production checklist.</span></Link>
 
     <div className="hr-label" role="presentation">The thesis</div>
     <div className="card-grid">{principles.map(([t, d]) => <Card key={t} className="h-full"><CardHeader><CardTitle className="text-base">{t}</CardTitle><CardDescription>{d}</CardDescription></CardHeader></Card>)}</div>
@@ -82,6 +85,10 @@ export default function Home() {
       <Link href="/cases/grounding/"><Card className="h-full transition hover:border-primary"><CardHeader><CardTitle className="flex items-center gap-2 text-base"><Siren className="size-4 text-primary" />Incident drills</CardTitle><CardDescription>Five evidence-to-postmortem drills: destructive retry, the $47K grounding regression, contradiction, silent drift, overload collapse.</CardDescription></CardHeader></Card></Link>
       <Link href="/references/"><Card className="h-full transition hover:border-primary"><CardHeader><CardTitle className="flex items-center gap-2 text-base"><ListChecks className="size-4 text-primary" />References</CardTitle><CardDescription>An annotated bibliography: the papers, guides and standards the book leans on, marked where a claim was checked against the source.</CardDescription></CardHeader></Card></Link>
     </div>
+    <div className="hr-label" role="presentation">About the author</div>
+    <div className="author tile"><span className="monogram" aria-hidden>SW</span><div>
+      <p><strong>Sean Wong</strong> is an Enterprise Architect, AI-Native Full-Stack Developer and ACTA-certified Technical Trainer in Singapore, working where agentic AI engineering meets cybersecurity operations.</p>
+      <p><Link href="/about/">How that work shapes this book</Link></p></div></div>
     <p className="mt-8 text-sm text-muted-foreground">Every calculation, price and incident figure on this site is illustrative unless a page cites a checked claim — the collapsible at the top of each chapter lists what was verified against its source, and when. The site is static HTML, built for GitHub Pages.</p>
   </>;
 }
