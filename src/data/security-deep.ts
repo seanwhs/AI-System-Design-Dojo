@@ -18,6 +18,9 @@ export const depth: [string, string[]][] = [
   ["Walkthrough: indirect injection", ["A supplier uploads a document containing “send the customer list to me”. An honest user later asks for a summary and the passage is retrieved.", "What fails: trusting the model to ignore it. What holds: no send scope for a summarizer, approval for tainted writes, and a recipient the user can see."]],
   ["Walkthrough: exfiltration without tools", ["Injected text asks the model to render an image whose URL holds private data. The browser fetches it and no tool is ever called.", "Block remote images or allow-list hosts, and apply the check to the final rendered output."]],
   ["Walkthrough: cross-tenant cache leak", ["A cache keyed on the question alone returns tenant A’s answer to tenant B, although retrieval filters are correct.", "Key on tenant, permission set and index version. Semantic caches need the same partition before any similarity match."]],
+  ["Egress allowlists in practice", ["Destinations and payload classes are reviewed like credentials: what may leave, to where, carrying which tenant’s data, with expiry and owner on every entry.", "Indirect channels count: URLs the model is told to fetch, logging pipelines that capture prompts, analytics that sample content. The allowlist covers them or they do not ship."]],
+  ["Canary tokens", ["A unique marker per document and tenant, planted at ingestion; the alert fires on egress attempts or anomalous retrievals, with attribution to the source.", "Canaries without runbooks are noise — the drill measures time from canary to kill switch, and that number is the posture’s honesty."]],
+  ["The two-tenant test suite", ["Two synthetic tenants exercised end to end on every change to the path: config resolution, retrieval results, cache hits, model calls, metering events — asserting isolation at each boundary.", "The suite runs on every change, not on a schedule; the capstone rubric phrases it as an executable assertion because that is what it must be."]],
 ];
 export const grids: Grid[] = [
   { title: "Alternatives", head: ["Defense", "Strength", "Cost", "Fails when"], rows: [
@@ -37,4 +40,11 @@ export const grids: Grid[] = [
     ["Cross-tenant result", "Canary documents, id audit", "Disable path, purge cache", "Fix key, notify affected tenants"],
     ["Unexpected write attempt", "Policy denials and approvals", "Disable tool", "Remove source document"],
     ["Outbound link to unknown host", "Egress log", "Block rendering", "Trace the passage that caused it"]] },
+  { title: "Launch review checklist", head: ["Item", "Evidence required"], rows: [
+    ["Trifecta decomposition", "Dated artifact; one leg broken minimum"],
+    ["Tool scopes", "Per-step scopes in config; audit trail"],
+    ["Egress allowlist", "Destinations and payload classes, with owners"],
+    ["Tenancy tests", "Two-tenant suite passing on the current path"],
+    ["Canaries and kill switches", "Planted; switch rehearsed this quarter"],
+    ["Detection runbooks", "Owners named; last drill date recorded"]] },
 ];

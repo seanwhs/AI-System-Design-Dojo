@@ -103,6 +103,41 @@ export const CALCS: Record<string, Calc> = {
       return { steps: [["Input tokens per task", input], ["Cost per attempt ($)", attempt]], total: attempt / (n(v, "success") / 100) };
     },
   },
+  "slo-budget": {
+    title: "SLO error budget", unit: "requests of budget left",
+    fields: [["slo", "Availability SLO target (%)", 99.9], ["window", "SLO window (days)", 30], ["traffic", "Requests per day", 100000], ["elapsed", "Days elapsed so far", 10], ["bad", "Failed requests so far", 500]],
+    formula: ["allowed bad = requests per day × window × (1 − SLO / 100)", "burn rate = errors so far / (allowed share × days elapsed)"],
+    notes: "Illustrative arithmetic, not a substitute for real SLO math: burn-rate alerting on windows is covered in the observability chapter and the SRE workbook it cites.",
+    check: (v) => (n(v, "slo") > 0 && n(v, "slo") < 100 ? null : "SLO target must be strictly between 0 and 100"),
+    run(v) {
+      const allowed = n(v, "traffic") * n(v, "window") * (1 - n(v, "slo") / 100);
+      const consumed = n(v, "bad") / allowed * 100;
+      const burn = n(v, "elapsed") > 0 ? (n(v, "bad") / (allowed / n(v, "window") * n(v, "elapsed"))) : 0;
+      return { steps: [["Allowed bad requests (whole window)", allowed], ["Budget consumed (%)", consumed], ["Burn rate so far (×)", burn]], total: allowed - n(v, "bad") };
+    },
+  },
+  "context-fit": {
+    title: "Context window fit", unit: "tokens of headroom",
+    fields: [["context", "Model context window (tokens)", 128000], ["system", "System prompt (tokens)", 2000], ["chunks", "Retrieved chunks", 12], ["chunksize", "Tokens per chunk", 600], ["history", "Conversation history (tokens)", 4000], ["output", "Max output tokens", 1500]],
+    formula: ["input = system + chunks × chunk size + history", "headroom = context − max output − input"],
+    notes: "Negative headroom means truncation, dropped history or fewer chunks — decide in code which one, and let the retrieval chapter’s assembly rules choose what survives.",
+    run(v) {
+      const input = n(v, "system") + n(v, "chunks") * n(v, "chunksize") + n(v, "history");
+      const limit = n(v, "context") - n(v, "output");
+      return { steps: [["Estimated input (tokens)", input], ["Input limit for this ceiling (tokens)", limit]], total: limit - input };
+    },
+  },
+  "cache-roi": {
+    title: "Cache savings (prefix or semantic)", unit: "$ per month",
+    fields: [["requests", "Requests per month", 500000], ["hit", "Cache hit rate (%)", 40], ["tokens", "Input tokens per request", 3000], ["pin", "Price per 1M input tokens ($)", 1], ["write", "Cache write premium (%)", 25], ["read", "Cached read price (% of full)", 10]],
+    formula: ["baseline = requests × tokens × price", "cached = misses × tokens × price + hits × tokens × (write + read prices)"],
+    notes: "Savings without the wrong-hit rate are half the story — the retrieval chapter pairs hit rate with correctness sampling. Write premiums and read discounts vary by provider; read the price list.",
+    run(v) {
+      const h = n(v, "hit") / 100, base = n(v, "requests") * n(v, "tokens") * n(v, "pin") / 1e6;
+      const cached = n(v, "requests") * n(v, "tokens") * (h * (n(v, "write") + n(v, "read")) / 100 + (1 - h)) * n(v, "pin") / 1e6;
+      return { steps: [["Baseline cost ($)", base], ["Cost with cache ($)", cached]], total: base - cached };
+    },
+  },
 };
 /** Illustrative workloads, not measurements. */
 export const PROFILES: Record<string, Values> = {
