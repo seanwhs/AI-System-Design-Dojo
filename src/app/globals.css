@@ -445,3 +445,20 @@
   .page h2 { break-after: avoid; }
   .figure { break-inside: avoid; }
 }
+
+/* Readability: one legible family, larger text, shorter lines, calmer headings */
+:root, :root[data-theme] { --font-display: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif; --font-body: var(--font-display); --font-mono: "JetBrains Mono Variable", monospace; }
+body { font-family: var(--font-body); }
+.page { font-size: 1.125rem; line-height: 1.7; }
+.page p, .page li { max-width: 66ch; }
+.page h1 { font-size: clamp(2rem, 5vw, 2.75rem); }
+.page h2 { font-size: 1.6rem; margin-top: 3.2rem; border-image: none; border-bottom-color: var(--border); }
+.page h3 { font-size: 1.22rem; }
+.page .term-card dd, .page .tile-desc { font-size: 1rem; }
+.page table { font-size: 1rem; }
+.page th, .toc-title { text-transform: none; letter-spacing: 0; font-size: .95rem; }
+.toc-rail { font-size: .95rem; }
+.page pre { font-size: .92rem; }
+.pb { border-bottom: 1px solid var(--border); padding: .8rem 0; }
+.pb summary { cursor: pointer; font-weight: 700; }
+.pb dt { font-weight: 700; margin-top: .6rem; }
