@@ -3,17 +3,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import Provenance from "./provenance";
+import TextSize from "./text-size";
 import ThemeToggle from "./theme-toggle";
 import PageToc from "./toc";
 import { Button } from "@/components/ui/button";
 import { Activity, BookMarked, BookOpen, Bot, Calculator, ClipboardCheck, Coins, Cpu, Database, Gauge, GitPullRequest, GraduationCap, Library, FileText, Repeat, Scale, Search, Shield, Siren, Trophy } from "lucide-react";
-import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
+import { Sidebar, SidebarContent, SidebarGroup, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 const groups = [
-  ["Explore", [["/", "Overview", Library], ["/paths/", "Learning paths", GraduationCap], ["/field-guide/", "Failure field guide", Siren], ["/about/", "About the author", BookOpen], ["/playbook/", "Failure playbook", BookMarked], ["/glossary/", "Glossary", BookMarked], ["/search/", "Search", Search]]],
+  ["Start here", [["/", "Overview", Library], ["/paths/", "Learning paths", GraduationCap], ["/field-guide/", "Failure field guide", Siren], ["/search/", "Search", Search]]],
+  ["Chapters", [["/modules/control-plane/", "Control plane", Gauge], ["/modules/retrieval/", "Retrieval", Database], ["/modules/agents/", "Agents", Bot], ["/modules/idempotency/", "Idempotency", Repeat], ["/modules/inference/", "Inference", Cpu], ["/modules/evals/", "Evaluation", BrainIcon], ["/modules/security/", "Security", Shield], ["/modules/economics/", "Economics", Coins], ["/modules/observability/", "Observability", Activity]]],
   ["Practice", [["/labs/", "Calculators", Calculator], ["/arena/", "Trade-off arena", Scale], ["/grader/", "Design grader", ClipboardCheck], ["/capstones/", "Capstones", Trophy]]],
-  ["Modules", [["/modules/control-plane/", "Control plane", Gauge], ["/modules/retrieval/", "Retrieval", Database], ["/modules/agents/", "Agents", Bot], ["/modules/idempotency/", "Idempotency", Repeat], ["/modules/inference/", "Inference", Cpu], ["/modules/evals/", "Evaluation", BrainIcon], ["/modules/security/", "Security", Shield], ["/modules/economics/", "Economics", Coins], ["/modules/observability/", "Observability", Activity]]],
-  ["Records", [["/adr/", "Decision records", GitPullRequest], ["/references/", "References", FileText]]],
   ["Incident drills", [["/cases/retry/", "Destructive retry", Siren], ["/cases/grounding/", "Grounding regression", Siren], ["/cases/contradiction/", "Contradiction", Siren], ["/cases/drift/", "Silent drift", Siren], ["/cases/queue/", "Overload collapse", Siren]]],
+  ["Reference", [["/playbook/", "Failure playbook", BookMarked], ["/glossary/", "Glossary", BookMarked], ["/adr/", "Decision records", GitPullRequest], ["/references/", "References", FileText], ["/about/", "About the author", BookOpen]]],
 ] as const;
 function BrainIcon(props: { className?: string }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={props.className} aria-hidden><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" /><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" /><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" /><path d="M17.599 6.5a3 3 0 0 0 .399-1.375" /><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" /><path d="M3.477 10.896a4 4 0 0 1 .585-4.185" /><path d="M16.938 17.5a2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-2.5-2.5" /></svg>;
@@ -28,19 +29,18 @@ function Nav() {
       </Link>
     </SidebarHeader>
     <SidebarContent>
-      {groups.map(([label, items]) => <SidebarGroup key={label}>
-        <SidebarGroupLabel>{label}</SidebarGroupLabel>
-        <SidebarMenu>
+      {groups.map(([label, items]) => {
+        const menu = <SidebarMenu>
           {items.map(([href, text, Icon]) => <SidebarMenuItem key={href}>
-            <SidebarMenuButton asChild isActive={path === href}><Link href={href} onClick={() => setOpenMobile(false)}><Icon />{text}</Link></SidebarMenuButton>
+            <SidebarMenuButton asChild isActive={path === href}><Link href={href} aria-current={path === href ? "page" : undefined} onClick={() => setOpenMobile(false)}><Icon />{text}</Link></SidebarMenuButton>
           </SidebarMenuItem>)}
-        </SidebarMenu>
-      </SidebarGroup>)}
+        </SidebarMenu>;
+        const open = label === "Start here" || label === "Chapters" || items.some(([href]) => href === path);
+        return <SidebarGroup key={label}>
+          <details key={String(open)} className="nav-group" open={open}><summary>{label}</summary>{menu}</details>
+        </SidebarGroup>;
+      })}
     </SidebarContent>
-    <SidebarFooter className="p-4 text-xs leading-relaxed text-sidebar-muted">
-      <p>Figures are illustrative unless a checked claim is cited. Decision records live under <Link className="underline" href="/adr/">/adr/</Link>.</p>
-      <p className="mt-2">Static site for GitHub&nbsp;Pages: Next.js, shadcn-ui, mermaid.</p>
-    </SidebarFooter>
   </Sidebar>;
 }
 const NAMES: Record<string, string> = {
@@ -73,6 +73,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       <Crumbs path={path} />
       <div className="ml-auto flex items-center gap-1">
         <Button asChild variant="ghost" size="sm" className="gap-1.5"><Link href="/search/"><Search className="size-4" /><span className="hidden sm:inline">Search</span></Link></Button>
+        <TextSize />
         <ThemeToggle />
       </div>
     </header>

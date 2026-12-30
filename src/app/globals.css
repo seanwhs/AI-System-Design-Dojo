@@ -462,3 +462,32 @@ body { font-family: var(--font-body); }
 .pb { border-bottom: 1px solid var(--border); padding: .8rem 0; }
 .pb summary { cursor: pointer; font-weight: 700; }
 .pb dt { font-weight: 700; margin-top: .6rem; }
+
+/* ---------- Readability and navigation ---------- */
+:root[data-text="large"] { font-size: 112.5%; }
+.page h2 { margin-top: 2.75rem; }
+.page p, .page li { text-wrap: pretty; }
+.page table { line-height: 1.55; }
+.page th, .page td { padding: .6rem .75rem; vertical-align: top; }
+.page tbody tr:nth-child(even) { background: var(--muted); }
+.kicker, .callout .callout-title { text-transform: none; letter-spacing: 0; font-size: .95rem; }
+.intro h1 { margin-bottom: .5rem; }
+.page .rows, .page .chapters { list-style: none; padding: 0; }
+.page .rows li, .page .chapters li { margin: 0; max-width: none; }
+.rows a, .chapters a { display: block; height: 100%; padding: .85rem 1rem; }
+.rows a:hover, .chapters a:hover { background: var(--accent); }
+.rows strong, .chapters strong { display: block; color: var(--primary); }
+.rows span, .chapters span { display: block; font-size: 1rem; line-height: 1.5; color: var(--muted-foreground); }
+.rows { display: grid; gap: .75rem; }
+.rows a { background: var(--card); border: 1px solid var(--border); border-radius: .6rem; }
+@media (min-width: 640px) { .rows-2 { grid-template-columns: 1fr 1fr; } }
+.page .chapters { counter-reset: ch; border-top: 1px solid var(--border); }
+.chapters li { counter-increment: ch; border-bottom: 1px solid var(--border); }
+.chapters a { position: relative; padding-left: 3rem; }
+.chapters a::before { content: counter(ch); position: absolute; left: .75rem; font-weight: 700; color: var(--muted-foreground); }
+.ideas dt { font-weight: 700; margin-top: 1rem; }
+.ideas dd { margin: 0; max-width: 66ch; }
+.note { color: var(--muted-foreground); font-size: 1rem; }
+.nav-group summary { cursor: pointer; font-size: .875rem; font-weight: 700; padding: .4rem .5rem; color: var(--sidebar-muted); }
+[data-sidebar="menu-button"] { font-size: .95rem; }
+[data-sidebar="menu-button"][data-active="true"] { box-shadow: inset 3px 0 0 var(--sidebar-primary); }
