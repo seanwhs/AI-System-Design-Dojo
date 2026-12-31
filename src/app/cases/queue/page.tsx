@@ -1,7 +1,9 @@
-import Drill from "../retry/drill";
-import { evidence, steps, postmortem, diagrams } from "../../../data/queue-case";
-export const metadata = { title: "Overload collapse: the launch that queued itself to death" };
+import DrillPlayer from "@/components/drill-player";
+import { CASES } from "@/lib/case-registry";
+
+export const metadata = { title: "Incident drill: the queue that ate the launch" };
 export default function Page() {
-  return <><h1>Incident drill: the queue that ate the launch</h1><p>A planned traffic spike meets a system with no designed refusal. Read the evidence, then decide.</p>
-    <Drill id="queue" evidence={evidence} steps={steps} postmortem={postmortem} diagrams={diagrams} fix="Implementation: the admission gateway, class queues and typed refusals in the inference module (ADR-0008)." /></>;
+  const c = CASES["queue"];
+  if (!c) throw new Error("missing case");
+  return <DrillPlayer id={c.id} evidence={c.evidence} steps={c.steps} postmortem={c.postmortem} diagrams={c.diagrams} fix={c.fix} />;
 }

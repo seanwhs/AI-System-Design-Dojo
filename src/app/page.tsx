@@ -1,48 +1,93 @@
+"use client";
 import Link from "next/link";
-import { DOMAINS, DOMAIN_META, ids } from "@/lib/domain-graph";
-const starts = [
-  ["/modules/control-plane/", "Learn from the beginning", "Start at chapter one and read in order."],
-  ["/paths/", "Follow a path for my role", "A shorter route through chapters and drills."],
-  ["/field-guide/", "Fix something that is broken", "Match a symptom to likely causes and first moves."],
-  ["/cases/retry/", "Practise on an incident", "Read the evidence, decide, then see the postmortem."],
-] as const;
-const more = [
-  ["/labs/", "Calculators", "Capacity, latency, cost and error budgets."],
-  ["/arena/", "Trade-off arena", "Change the assumptions and see what flips."],
-  ["/grader/", "Design grader", "Check your own design."],
-  ["/capstones/", "Capstones", "Design briefs with reference answers."],
-  ["/adr/", "Decision records", "Why the system is built this way."],
-  ["/glossary/", "Glossary", "Plain-language definitions."],
-  ["/references/", "References", "Sources and checked claims."],
-  ["/about/", "About the author", "Sean Wong, Enterprise Architect in Singapore."],
-] as const;
-const principles = [
-  ["Failures before features", "Each chapter starts from what goes wrong."],
-  ["Code decides, models propose", "Permissions, retries and admission control belong in tested code, not in free-form text."],
-  ["Numbers over vibes", "Measure and calculate. Illustrative figures are labelled."],
-  ["Decisions are records", "Each major choice is written down with the alternatives that lost."],
+import HeroCanvas from "@/components/hero-canvas";
+import { BeltCards, HallsGrid, Pager, StatRow } from "@/components/cards";
+import { BELTS, useProgress } from "@/lib/progress";
+
+const BEYOND: [string, string, string, string][] = [
+  ["🧪", "Live labs", "k-NN playground, bias simulator, threshold explorer, rule chatbot, 12 calculators, KV-cache math", "/labs/"],
+  ["🚨", "Incident drills", "Five scored postmortems: retry storms, grounding regressions, contradictions, drift, overload", "/drills/"],
+  ["🏗️", "Capstones", "Nine invented briefs with constraints, graded criteria and reference decisions", "/capstones/"],
+  ["📜", "Decision records", "Sixteen ADRs with the alternatives that lost and the pains each choice accepted", "/decisions/"],
+  ["⚔️", "Trade-off arena", "Sixteen standoffs — RAG vs fine-tuning, shadow vs canary — with the boundary to measure", "/arena/"],
+  ["🎞️", "Data internals", "Animated database lessons: B-tree splits, WAL recovery, MVCC, buffer pools — see the data move", "/internals/"],
+  ["📖", "Glossary", "Every key term from every hall plus the foundations, in one searchable place", "/glossary/"],
+  ["🎯", "Grading hall", "A 22-item problem bank with rationales, plus interview flashcards from every chapter", "/grading/"],
+  ["🧾", "Provenance", "The exact claims checked against sources, and when — everything else is labelled illustrative", "/about/"],
 ];
-const rows = (list: readonly (readonly [string, string, string])[]) => list.map(([h, t, d]) => <li key={h}><Link href={h} data-slot="row"><strong>{t}</strong><span>{d}</span></Link></li>);
 
 export default function Home() {
+  const progress = useProgress();
+  const stats: [string, string][] = [
+    ["9", "Halls"], ["5", "Incident drills"], ["16", "Decision records"], ["54", "Named patterns"],
+    ["129", "Key concepts"], ["22", "Quiz items"], ["13", "Live calculators"], ["9", "Capstones"], ["12", "Animated internals"],
+  ];
   return <>
-    <section className="intro">
-      <h1>Design AI systems that fail safely</h1>
-      <p className="lede">A free textbook on everything around the model: routing, retrieval, agents, evaluation, security, cost and monitoring. By <Link href="/about/">Sean Wong</Link>.</p>
-    </section>
+    <div className="hero">
+      <HeroCanvas />
+      <div className="wrap">
+        <span className="hero-badge"><span className="dot" />Foundations → Production · one continuous path</span>
+        <h1>The <span className="grad">AI Design System</span> Dojo</h1>
+        <p className="lede">A merged academy that takes you from <em>“what is AI, really?”</em> to
+          <em> designing production AI systems that fail safely.</em> Learn how machines learn, then put them to work —
+          with the retrieval, evaluation, security and economics discipline that real systems demand.</p>
+        <div className="btnrow">
+          <Link className="btn primary" href="/foundations/">🥋 Start at white belt</Link>
+          <Link className="btn ghost" href="/halls/">Enter the nine halls</Link>
+          <Link className="btn ghost" href="/grading/">Grading hall</Link>
+        </div>
+        <div className="belt-ribbon" aria-hidden="true">
+          {BELTS.map((b) => <div key={b.name} className={`seg${progress.mounted && progress.xp >= b.min ? " lit" : ""}`} style={{ background: b.hue, color: b.hue }} title={b.name} />)}
+        </div>
+        <div className="belt-ladder-labels" aria-hidden="true">
+          {BELTS.map((b) => <span key={b.name}>{b.name.split(" ")[0]}</span>)}
+        </div>
+        <StatRow stats={stats} />
+      </div>
+    </div>
 
-    <h2>Where do you want to start?</h2>
-    <ul className="rows rows-2">{rows(starts)}</ul>
+    <div className="section">
+      <span className="kicker reveal">The path</span>
+      <h2 className="sect reveal">Six belts, one ladder</h2>
+      <p className="lede reveal" style={{ fontSize: 16.5 }}>Progress is earned, not declared: read halls, clear drills, pass quizzes and
+        check off takeaways to accumulate XP. Your belt is worn in the header — and the curriculum beneath it is real.</p>
+      <BeltCards />
+    </div>
 
-    <h2>Chapters</h2>
-    <p>Later chapters build on earlier ones, so read in order if the topic is new to you.</p>
-    <ol className="chapters">{ids.filter((i) => i !== "case-studies").map((i) => <li key={i}><Link href={`/domains/${i}/`} data-slot="domain"><strong>{DOMAINS[i][0]}</strong><span>{DOMAIN_META[i].tagline}</span></Link></li>)}</ol>
+    <div className="section">
+      <span className="kicker reveal">Production systems</span>
+      <h2 className="sect reveal">The nine halls</h2>
+      <p className="lede reveal" style={{ fontSize: 16.5 }}>Each hall pairs a tight lesson plan with a long-form chapter: key terms,
+        worked examples, named patterns and anti-patterns, interview questions with their traps, and takeaways.</p>
+      <HallsGrid />
+    </div>
 
-    <h2>Tools and reference</h2>
-    <ul className="rows rows-2">{rows(more)}</ul>
+    <div className="section">
+      <span className="kicker reveal">Beyond the halls</span>
+      <h2 className="sect reveal">Train with your hands</h2>
+      <div className="grid g3" style={{ marginTop: 24 }}>
+        {BEYOND.map(([ic, t, d, href]) => (
+          <div className="card reveal" key={t}><div className="ic" style={{ fontSize: 20 }}>{ic}</div><h3><Link href={href}>{t}</Link></h3><p>{d}</p></div>
+        ))}
+      </div>
+    </div>
 
-    <h2>The ideas behind the book</h2>
-    <dl className="ideas">{principles.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
-    <p className="note">Calculations, prices and incident figures are illustrative unless a page cites a checked claim.</p>
+    <div className="section">
+      <span className="kicker reveal">Two lineages, one dojo</span>
+      <h2 className="sect reveal">Where this material comes from</h2>
+      <div className="grid g2" style={{ marginTop: 24 }}>
+        <div className="card reveal"><h3>AI Literacy Lab</h3>
+          <p>A complete teaching kit for computing educators: two books, a workbook, a browser lab and a mastery tracker.
+            It supplies this dojo’s <strong>white→green belts</strong> — the SEAME strands, the engine-model-application stack,
+            k-NN, bias mechanisms, the confusion matrix and the accuracy trap. Everything runs offline; no accounts, no API keys.</p>
+          <div className="chips"><span className="chip">SEAME</span><span className="chip">k-NN</span><span className="chip">bias</span><span className="chip">evaluation</span><span className="chip">CC BY-SA 4.0 docs</span></div></div>
+        <div className="card reveal"><h3>AI System Design Dojo</h3>
+          <p>A textbook-style site for designing production AI systems that fail safely — a study companion for senior design
+            interviews and real design reviews. It supplies the <strong>blue→black belts</strong>: nine chapters, ADRs, calculators,
+            incident drills, capstones and the arena. Every figure is illustrative unless a page cites a checked claim.</p>
+          <div className="chips"><span className="chip">nine chapters</span><span className="chip">ADRs</span><span className="chip">drills</span><span className="chip">capstones</span><span className="chip">claims registry</span></div></div>
+      </div>
+    </div>
+    <Pager next={["/foundations/", "Begin: Foundations"]} />
   </>;
 }

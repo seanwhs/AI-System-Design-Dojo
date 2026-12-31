@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
-import Drill from "../retry/drill";
-import { evidence, steps, postmortem, diagrams } from "../../../data/grounding-case";
+import DrillPlayer from "@/components/drill-player";
+import { CASES } from "@/lib/case-registry";
+
+export const metadata = { title: "Incident drill: the grounding regression" };
 export default function Page() {
-  return <><h1>Incident drill: the $47K grounding regression</h1><p>A fictional multi-tenant support copilot. Read the evidence, then decide.</p>
-    <Drill id="grounding" evidence={evidence} steps={steps} postmortem={postmortem} diagrams={diagrams} fix="Implementation: the version guard and recall gate in the retrieval module." broken={readFileSync("src/lib/naive-search.ts", "utf8")} /></>;
+  const c = CASES["grounding"];
+  if (!c) throw new Error("missing case");
+  return <DrillPlayer id={c.id} evidence={c.evidence} steps={c.steps} postmortem={c.postmortem} diagrams={c.diagrams} fix={c.fix} broken={readFileSync("src/lib/naive-search.ts", "utf8")} />;
 }

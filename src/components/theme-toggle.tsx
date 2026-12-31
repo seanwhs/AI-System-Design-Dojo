@@ -3,7 +3,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export const THEME_KEY = "dojo:theme";
+export const THEME_KEY = "adsd.theme";
 type Theme = "light" | "dark" | null;
 const subscribe = (f: () => void) => {
   window.addEventListener("dojo:theme", f);

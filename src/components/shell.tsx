@@ -1,109 +1,175 @@
 "use client";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import Provenance from "./provenance";
-import TextSize from "./text-size";
 import ThemeToggle from "./theme-toggle";
-import PageToc from "./toc";
-import { Button } from "@/components/ui/button";
-import { Activity, BookMarked, BookOpen, Bot, Calculator, ClipboardCheck, Coins, Cpu, Database, Gauge, GitPullRequest, GraduationCap, Library, FileText, Repeat, Scale, Search, Shield, Siren, Trophy } from "lucide-react";
-import { Sidebar, SidebarContent, SidebarGroup, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
-const groups = [
-  ["Start here", [["/", "Overview", Library], ["/paths/", "Learning paths", GraduationCap], ["/field-guide/", "Failure field guide", Siren], ["/search/", "Search", Search]]],
-  ["Chapters", [["/modules/control-plane/", "Control plane", Gauge], ["/modules/retrieval/", "Retrieval", Database], ["/modules/agents/", "Agents", Bot], ["/modules/idempotency/", "Idempotency", Repeat], ["/modules/inference/", "Inference", Cpu], ["/modules/evals/", "Evaluation", BrainIcon], ["/modules/security/", "Security", Shield], ["/modules/economics/", "Economics", Coins], ["/modules/observability/", "Observability", Activity]]],
-  ["Practice", [["/labs/", "Calculators", Calculator], ["/arena/", "Trade-off arena", Scale], ["/grader/", "Design grader", ClipboardCheck], ["/capstones/", "Capstones", Trophy]]],
-  ["Incident drills", [["/cases/retry/", "Destructive retry", Siren], ["/cases/grounding/", "Grounding regression", Siren], ["/cases/contradiction/", "Contradiction", Siren], ["/cases/drift/", "Silent drift", Siren], ["/cases/queue/", "Overload collapse", Siren]]],
-  ["Reference", [["/playbook/", "Failure playbook", BookMarked], ["/glossary/", "Glossary", BookMarked], ["/adr/", "Decision records", GitPullRequest], ["/references/", "References", FileText], ["/about/", "About the author", BookOpen]]],
+import { useProgress, BELTS } from "@/lib/progress";
+import { beltProgress } from "@/lib/belts";
+import { buildSearchIndex, searchEntries, type SearchEntry } from "@/lib/search-index";
+
+const NAV = [
+  ["/", "Home"],
+  ["/foundations/", "Foundations"],
+  ["/halls/", "Nine Halls"],
+  ["/labs/", "Labs"],
+  ["/drills/", "Drills"],
+  ["/capstones/", "Capstones"],
+  ["/decisions/", "Decisions"],
+  ["/arena/", "Arena"],
+  ["/glossary/", "Glossary"],
+  ["/grading/", "Grading"],
+  ["/internals/", "Internals"],
+  ["/about/", "About"],
 ] as const;
-function BrainIcon(props: { className?: string }) {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={props.className} aria-hidden><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" /><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" /><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" /><path d="M17.599 6.5a3 3 0 0 0 .399-1.375" /><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" /><path d="M3.477 10.896a4 4 0 0 1 .585-4.185" /><path d="M16.938 17.5a2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-2.5-2.5" /></svg>;
+
+/* ---------- belt chip ---------- */
+function BeltChip() {
+  const progress = useProgress();
+  const belt = BELTS[progress.beltIndex] ?? BELTS[0]!;
+  const frac = progress.mounted ? Math.round(beltProgress(progress.xp) * 100) : 0;
+  return (
+    <Link href="/grading/" className="beltchip" title="Your belt and XP — progress is stored locally" aria-label={`Belt: ${belt.name}, ${progress.mounted ? progress.xp : 0} XP. Open the grading hall.`}>
+      <span className="swatch" style={{ background: belt.hue }} />
+      <span className="belt-name">{belt.name.replace(" Belt", "")}</span>
+      <span className="xpbar" aria-hidden><i style={{ width: `${frac}%` }} /></span>
+      <span className="belt-name" style={{ color: "var(--muted)" }}>{progress.mounted ? progress.xp : 0} XP</span>
+    </Link>
+  );
 }
-function Nav() {
-  const path = usePathname(), { setOpenMobile } = useSidebar();
-  return <Sidebar collapsible="offcanvas">
-    <SidebarHeader className="gap-2 p-4">
-      <Link href="/" data-slot="brand" onClick={() => setOpenMobile(false)} className="flex items-center gap-2.5 font-semibold text-sidebar-foreground">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground"><BookOpen className="size-5" /></span>
-        <span>AI System Design Dojo<span className="block text-xs font-normal text-sidebar-muted">the failure-first textbook</span></span>
-      </Link>
-    </SidebarHeader>
-    <SidebarContent>
-      {groups.map(([label, items]) => {
-        const menu = <SidebarMenu>
-          {items.map(([href, text, Icon]) => <SidebarMenuItem key={href}>
-            <SidebarMenuButton asChild isActive={path === href}><Link href={href} aria-current={path === href ? "page" : undefined} onClick={() => setOpenMobile(false)}><Icon />{text}</Link></SidebarMenuButton>
-          </SidebarMenuItem>)}
-        </SidebarMenu>;
-        const open = label === "Start here" || label === "Chapters" || items.some(([href]) => href === path);
-        return <SidebarGroup key={label}>
-          <details key={String(open)} className="nav-group" open={open}><summary>{label}</summary>{menu}</details>
-        </SidebarGroup>;
-      })}
-    </SidebarContent>
-  </Sidebar>;
+
+/* ---------- search overlay ---------- */
+let INDEX_CACHE: SearchEntry[] | null = null;
+function getIndex(): SearchEntry[] {
+  if (!INDEX_CACHE) INDEX_CACHE = buildSearchIndex();
+  return INDEX_CACHE;
 }
-const NAMES: Record<string, string> = {
-  about: "About the author", "field-guide": "Failure field guide",
-  modules: "Modules", labs: "Calculators", arena: "Trade-off arena", grader: "Design grader", capstones: "Capstones",
-  paths: "Learning paths", glossary: "Glossary", domains: "Domains", cases: "Incident drills", search: "Search",
-  adr: "Decision records", references: "References",
-  "control-plane": "Control plane", retrieval: "Retrieval", agents: "Agents", idempotency: "Idempotency",
-  inference: "Inference", evals: "Evaluation", security: "Security", economics: "Economics", observability: "Observability",
-  retry: "Destructive retry", grounding: "Grounding regression", contradiction: "Contradiction", drift: "Silent drift", queue: "Overload collapse", "kv-cache": "KV-cache memory",
-};
-const CRUMB_ROUTES = new Set(["arena", "grader", "capstones", "labs", "paths", "search", "glossary", "adr", "references", "about", "field-guide"]);
-function Crumbs({ path }: { path: string }) {
-  const parts = path.split("/").filter(Boolean).slice(0, 2);
-  return <nav aria-label="Breadcrumb" className="min-w-0 truncate text-sm text-muted-foreground">
-    <Link href="/" className="hover:text-foreground">Dojo</Link>
-    {parts.map((p, i) => {
-      const leaf = i === parts.length - 1;
-      const linkable = leaf || (i === 0 && CRUMB_ROUTES.has(p));
-      const label = NAMES[p] ?? p;
-      return <span key={p}> / {linkable ? <Link href={"/" + parts.slice(0, i + 1).join("/") + "/"} className={leaf ? "text-foreground" : "hover:text-foreground"}>{label}</Link> : label}</span>;
-    })}
-  </nav>;
+
+function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [q, setQ] = useState("");
+  const [selRaw, setSel] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const results = open ? searchEntries(getIndex(), q) : [];
+  const sel = Math.min(selRaw, Math.max(0, results.length - 1));
+
+  useEffect(() => {
+    if (open) setTimeout(() => inputRef.current?.focus(), 10);
+  }, [open]);
+
+  const go = useCallback((href: string) => { onClose(); window.location.assign(href); }, [onClose]);
+  if (!open) return null;
+  const empty = q.trim() === "";
+  return (
+    <div className="overlay open" role="dialog" aria-label="Site search" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="searchpanel">
+        <input ref={inputRef} value={q} placeholder="Search chapters, patterns, decisions, drills, terms…" autoComplete="off"
+          aria-label="Search the site"
+          onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") onClose();
+            if (!results.length) return;
+            if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => (s + 1) % results.length); }
+            if (e.key === "ArrowUp") { e.preventDefault(); setSel((s) => (s + results.length - 1) % results.length); }
+            if (e.key === "Enter" && results[sel]) go(results[sel]!.href);
+          }} />
+        <div className="search-results">
+          {empty && <div className="search-empty">Type to search {getIndex().length} entries — chapters, patterns, decisions, drills, terms.</div>}
+          {!empty && results.length === 0 && <div className="search-empty">Nothing found for “{q}”. Try “recall”, “retry”, “idempotency”, “bias”…</div>}
+          {results.map((r, i) => (
+            <button key={r.href + r.t} className={`sr${i === sel ? " sel" : ""}`} onMouseEnter={() => setSel(i)} onClick={() => go(r.href)}>
+              <span className="rt"><span className="where">{r.where}</span>{r.t}</span>
+              <span className="rb">{r.b}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }
+
+/* ---------- toast host ---------- */
+function ToastHost() {
+  const { toastText } = useProgress();
+  return <div className={`toast${toastText ? " show" : ""}`} aria-live="polite">{toastText}</div>;
+}
+
+/* ---------- reveal-on-scroll ---------- */
+function useRevealOnScroll(pathname: string) {
+  useEffect(() => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
+    if (!("IntersectionObserver" in window)) {
+      els.forEach((e) => e.classList.add("in"));
+      return;
+    }
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+    }), { threshold: 0.06 });
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, [pathname]);
+}
+
+/* ---------- shell ---------- */
 export default function Shell({ children }: { children: ReactNode }) {
-  const path = usePathname(), lesson = path.match(/^\/modules\/([^/]+)/)?.[1];
-  return <SidebarProvider><Nav /><SidebarInset className="min-w-0">
-    <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/70">
-      <SidebarTrigger aria-label="Toggle navigation" />
-      <Crumbs path={path} />
-      <div className="ml-auto flex items-center gap-1">
-        <Button asChild variant="ghost" size="sm" className="gap-1.5"><Link href="/search/"><Search className="size-4" /><span className="hidden sm:inline">Search</span></Link></Button>
-        <TextSize />
-        <ThemeToggle />
+  const path = usePathname();
+  const [searchOpen, setSearchOpen] = useState(false);
+  const barRef = useRef<HTMLDivElement>(null);
+  useRevealOnScroll(path);
+
+  useEffect(() => {
+    const update = () => {
+      const h = document.documentElement;
+      const max = h.scrollHeight - window.innerHeight;
+      if (barRef.current) barRef.current.style.width = (max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0) + "%";
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setSearchOpen((o) => !o); }
+      if (e.key === "Escape") setSearchOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  return <>
+    <div className="scroll-progress" ref={barRef} aria-hidden />
+    <header className="topbar">
+      <div className="topbar-inner">
+        <Link className="wordmark" href="/">
+          <span className="mark" aria-hidden />
+          <span>AI Design System Dojo<span className="sub">first principles → production</span></span>
+        </Link>
+        <nav className="topnav" aria-label="Primary">
+          {NAV.map(([href, label]) => {
+            const on = href === "/" ? path === "/" : path.startsWith(href.replace(/\/$/, ""));
+            return <Link key={href} href={href} className={on ? "on" : ""} aria-current={on ? "page" : undefined}>{label}</Link>;
+          })}
+        </nav>
+        <div className="top-actions">
+          <button className="searchbtn" onClick={() => setSearchOpen(true)} aria-label="Search the site">🔎 <span className="kbd">⌘K</span></button>
+          <BeltChip />
+          <span className="iconbtn-wrap"><ThemeToggle /></span>
+        </div>
       </div>
     </header>
-    <main id="main" className="page mx-auto w-full max-w-[80rem] px-5 pb-16 pt-6 sm:px-8">
-      <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_15rem] xl:gap-10">
-        <div className="mx-auto w-full min-w-0 max-w-4xl">
-          {lesson && <Provenance module={lesson} />}
-          {children}
-        </div>
-        <PageToc />
-      </div>
-    </main>
+    <main id="main" className="page">{children}</main>
     <footer className="site-footer">
-      <div className="mx-auto grid w-full max-w-[80rem] gap-6 px-5 py-8 text-sm sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
-        <div>
-          <p className="font-semibold text-foreground">AI System Design Dojo</p>
-          <p className="mt-1 text-muted-foreground">A failure-first textbook for the machine around the model. Nine connected chapters, five drills, nine capstones.</p>
-          <p className="mt-2 text-muted-foreground">By <Link href="/about/">Sean Wong</Link>, Singapore.</p>
-        </div>
-        <nav aria-label="Learn"><p className="font-semibold text-foreground">Learn</p>
-          <ul className="mt-2 space-y-1">{([["/paths/", "Learning paths"], ["/glossary/", "Glossary"], ["/search/", "Search"], ["/references/", "References"]] as const).map(([h, t]) => <li key={h}><Link href={h}>{t}</Link></li>)}</ul>
-        </nav>
-        <nav aria-label="Practice"><p className="font-semibold text-foreground">Practice</p>
-          <ul className="mt-2 space-y-1">{([["/labs/", "Calculators"], ["/arena/", "Trade-off arena"], ["/grader/", "Design grader"], ["/capstones/", "Capstones"], ["/cases/retry/", "Incident drills"]] as const).map(([h, t]) => <li key={h}><Link href={h}>{t}</Link></li>)}</ul>
-        </nav>
-        <nav aria-label="Records"><p className="font-semibold text-foreground">Records</p>
-          <ul className="mt-2 space-y-1">{([["/adr/", "Decision records"], ["/modules/control-plane/", "Start with chapter one"]] as const).map(([h, t]) => <li key={h}><Link href={h}>{t}</Link></li>)}</ul>
-          <p className="mt-3 text-xs text-muted-foreground">Illustrative figures unless a checked claim is cited.</p>
-        </nav>
+      <div className="footgrid">
+        <div><strong style={{ fontFamily: "var(--serif)", color: "var(--ink)" }}>AI Design System Dojo</strong><br />
+          A merged study academy.<br />Knowledge is only dangerous when it is unverifiable.</div>
+        <div>Foundations adapted from <strong>AI Literacy Lab</strong> (MIT code · CC BY-SA 4.0 docs)<br />
+          Systems content from <strong>AI System Design Dojo</strong> (static textbook)<br />
+          Every figure is illustrative unless the page cites a checked claim.</div>
+        <nav aria-label="More"><Link href="/paths/">Learning paths</Link> · <Link href="/playbook/">Failure playbook</Link> · <Link href="/field-guide/">Field guide</Link> · <Link href="/references/">References</Link> · <Link href="/search/">Search</Link></nav>
       </div>
     </footer>
-  </SidebarInset></SidebarProvider>;
+    <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
+    <ToastHost />
+  </>;
 }

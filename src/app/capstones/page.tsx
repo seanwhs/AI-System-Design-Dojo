@@ -1,29 +1,45 @@
+"use client";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CAPSTONES } from "@/data/capstones";
-export const metadata = { title: "Capstones" };
-export default function Page() {
+import { MODULE_META } from "@/data/meta";
+import { DOMAIN_META } from "@/lib/domain-graph";
+import { FlowPanel } from "@/components/flow";
+import { Pager } from "@/components/cards";
+
+export default function Capstones() {
   return <>
-    <p className="kicker">Assessment</p>
-    <h1>Capstones</h1>
-    <p className="lede">Seven briefs with invented constraints, in the style of a senior design interview. Design first, compare second: sketch the system, score it with the <Link href="/grader/">grader</Link>, and only then open the reference design. The reference is one defensible answer, not the answer — what matters is that yours survives the same questions.</p>
-    <div className="card-grid mt-6">{Object.entries(CAPSTONES).map(([id, c]) =>
-      <Link key={id} href={`/capstones/${id}/`}>
-        <Card className="h-full transition hover:border-primary"><CardHeader>
-          <CardTitle className="text-base">{c.title}</CardTitle>
-          <CardDescription>{c.brief}</CardDescription>
-        </CardHeader><CardContent className="flex flex-wrap gap-1.5 pt-0">
-          {c.constraints.slice(0, 2).map((x) => <Badge key={x} variant="secondary" className="max-w-full whitespace-normal normal-case">{x}</Badge>)}
-          <Badge variant="outline">+{c.constraints.length - 2} constraints</Badge><Badge variant="outline">{c.domains.length} domains</Badge>
-        </CardContent></Card>
-      </Link>)}</div>
-    <div className="hr-label" role="presentation">Working a capstone well</div>
-    <ol className="steps">{[
-      "Restate the goal and each constraint as a number you can fail (latency budget per stage, spend per report, throughput per hour). Vague constraints produce vague designs.",
-      "Draw the request path before picking brands, and annotate every edge with its failure mode; then re-draw the degrade story — what a user sees when each dependency is down.",
-      "Decide the determinism boundary out loud: which steps are code, which are model calls, which need a human, and why.",
-      "Grade yourself honestly with the rubric (a gap in a level caps the dimension, as it does in a real review), and write the three numbers you would defend: cost per success, stop conditions, rollback time.",
-      "Now compare with the reference design — not for the “right answer” but for which of those questions it can answer and yours cannot.",
-    ].map((s) => <li key={s}><span>{s}</span></li>)}</ol></>;
+    <div className="crumb"><Link href="/">Dojo</Link> / Capstones</div>
+    <span className="kicker reveal">Black belt · mastery</span>
+    <h1 className="pagetitle reveal">The capstones</h1>
+    <p className="lede reveal">Nine invented briefs with invented constraints — each one graded on the criteria a design review would
+      actually press on. Sketch your answer before opening the reference flow.</p>
+    <div className="grid g2" style={{ marginTop: 26 }}>
+      {Object.entries(CAPSTONES).map(([id, cp]) => (
+        <details className="adr-item reveal" key={id}>
+          <summary>
+            <span className="id">🏗️</span><span className="ttl">{cp.title}</span>
+            <span className="caret muted">▸</span>
+          </summary>
+          <div className="body">
+            <div className="chips" style={{ marginTop: 0 }}><Link href={`/capstones/${id}/`} className="chip iris">open the full capstone page →</Link></div>
+            <p style={{ margin: "10px 0", color: "var(--ink2)" }}>{cp.brief}</p>
+            <h4>Invented constraints</h4>
+            <ul>{cp.constraints.map((c) => <li key={c}>{c}</li>)}</ul>
+            <h4>Domains in play</h4>
+            <div className="chips" style={{ margin: "6px 0" }}>
+              {cp.domains.map((d) => <span className="chip iris" key={d}>{DOMAIN_META[d]?.tagline ?? MODULE_META[d]?.title ?? d}</span>)}
+            </div>
+            {cp.flow ? <FlowPanel title="Reference flow" src={cp.flow} /> : null}
+            <h4>Decisions the reference makes</h4>
+            <ul>{cp.decisions.map((c) => <li key={c}>{c}</li>)}</ul>
+            <h4>What a review would grade</h4>
+            <ul>{cp.graded.map((c) => <li key={c}>{c}</li>)}</ul>
+            <div className="btnrow"><Link className="btn small ghost" href="/grader/">Grade yourself with the design grader →</Link></div>
+          </div>
+        </details>
+      ))}
+    </div>
+    <Pager prev={["/drills/", "Incident drills"]} next={["/decisions/", "Decision records"]} />
+    <p className="small muted">All figures and constraints are invented for practice. Sharpen the trade-offs in the <Link href="/arena/">arena</Link>.</p>
+  </>;
 }

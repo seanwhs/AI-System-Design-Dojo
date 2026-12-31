@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Diagram from "@/app/modules/idempotency/diagram";
+import Diagram from "@/components/diagram";
 export default function Reference({ flow, decisions, graded }: { flow: string; decisions: string[]; graded: string[] }) {
   const [open, set] = useState(false);
   if (!open) return <p><button className="border rounded-md px-3 py-1" onClick={() => set(true)}>Show reference design</button></p>;

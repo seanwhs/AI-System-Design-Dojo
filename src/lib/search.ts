@@ -59,6 +59,7 @@ const chapters: [string, Chapter][] = [
   ["control-plane", control_plane_ch], ["retrieval", retrieval_ch], ["agents", agents_ch], ["idempotency", idempotency_ch],
   ["inference", inference_ch], ["evals", evals_ch], ["security", security_ch], ["economics", economics_ch], ["observability", observability_ch],
 ];
+export const BOOKS: Record<string, Chapter> = Object.fromEntries(chapters);
 export const INDEX: Entry[] = [
   ...source.flatMap(([module, files]) => files.flatMap((f) => [
     ...[...(f.sections ?? []), ...(f.extraSections ?? []), ...(f.depth ?? [])].map(([heading, items]) => ({ module, heading, text: items.join(" ") })),

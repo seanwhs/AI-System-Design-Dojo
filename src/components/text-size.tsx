@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 export default function TextSize() {
   const [large, setLarge] = useState(false);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time hydration of a persisted preference (localStorage is an external store)
     try { if (localStorage.getItem("dojo:text") === "large") { setLarge(true); document.documentElement.dataset.text = "large"; } } catch {}
   }, []);
   const toggle = () => {

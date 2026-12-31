@@ -1,65 +1,79 @@
-# AI System Design Dojo
+# AI Design System Dojo — merged edition
 
-A static, textbook-style site for designing production AI systems that fail safely — built as a study
-companion for senior AI/ML system design interviews and real design reviews.
+A static study academy that takes you from *“what is AI, really?”* to *designing production AI systems
+that fail safely*. It merges two lineages into one continuous, belt-tracked path:
 
-Nine connected chapters (control plane, retrieval, agents, idempotency, inference, evaluation, security,
-economics, observability), each pairing a tight lesson plan with a long-form textbook chapter: key terms,
-worked examples, named patterns and anti-patterns, interview questions with their traps, and takeaways.
-Around them sit:
+- **AI Literacy Lab** (white → green belts) — the SEAME strands, rules vs learning, k-NN, the
+  engine-model-application stack, bias mechanisms, the confusion matrix and the accuracy trap, privacy
+  and the two unpriced costs. Nine foundations units, each pairable with a live lab.
+- **AI System Design Dojo** (blue → black belts) — nine halls of production discipline: control plane,
+  retrieval, agents, idempotency, inference, evaluation, security, economics, observability. Each hall
+  pairs a tight lesson plan (diagrams, deep dives, grids, prompts, Python + TypeScript engines) with a
+  long-form textbook chapter: key terms, worked examples, named patterns and anti-patterns, interview
+  questions with their traps, and XP-bearing takeaways.
 
-- **16 architecture decision records** (`/adr/`) — context, decision, consequences, alternatives that lost,
-  with supersession chains and per-chapter cross-links.
-- **A themed mermaid diagram gallery per chapter** — request paths, state machines, admission flows,
-  containment zones — plus per-module lesson diagrams and capstone reference designs.
-- **12 live calculators** plus the KV-cache lab, a trade-off arena, and a design grader.
-- **5 incident drills** (destructive retry, grounding regression, contradiction, silent drift, overload
-  collapse) with evidence, decision steps, scored walkthroughs and postmortems.
-- **9 capstone briefs** with invented constraints, rubric pointers and reference designs.
-- **An annotated references page**, five learning paths, a glossary generated from every chapter’s key
-  terms, and whole-corpus search.
+Around the curriculum:
 
-> Every figure on the site is **illustrative** unless the page cites a checked claim. Each module page opens
-> with the exact claims that were verified against their sources and when — treat everything else as
-> unverified. See `src/data/claims.ts`.
+- **Belt progression with XP** — read halls (+25), units (+10), drills (scored), quizzes (10/correct),
+  internals checkpoints (+15). The belt chip in the topbar is earned, never declared; progress lives in
+  `localStorage` (`adsd.progress.v1`), no accounts, no telemetry.
+- **Five incident drills** with evidence panels, flow-panel state machines, scored decisions and postmortems.
+- **16 architecture decision records** (`/decisions/`, full records at `/adr/`) with module filters and
+  supersession chains.
+- **Live labs** — k-NN playground, bias simulator, threshold explorer, rule chatbot, 12 calculators and
+  the KV-cache lab. Deterministic seeds, fully offline.
+- **A data-internals wing** (`/internals/`) — twelve animated database lessons (B+tree splits, hash-join
+  spills, deadlock cycles, WAL crash recovery, MVCC visibility, buffer pools…) ported from the
+  DB-Internals scene engine: every frame is a pure-data `SceneSpec`, played back by a generic SVG
+  renderer with a CSS-transition animation contract, beat-marked scrubbing, telemetry, per-engine lens
+  notes and grounded sources. A11y-clean and reduced-motion aware.
+- **9 capstones**, the **16-row trade-off arena**, a **22-item problem bank** plus **54 interview
+  flashcards** in the grading hall, a merged **glossary** (~140 terms), learning paths, failure playbook,
+  field guide, design grader, references and a whole-corpus **⌘K search** overlay.
+- **Claims registry** — every figure is *illustrative* unless a page cites a checked claim
+  (`src/data/claims.ts`), audited for staleness on every build.
 
 ## Stack
 
 - **React 19 + Next.js 16** (App Router, `output: "export"` static HTML)
-- **Tailwind CSS v4 + shadcn/ui** primitives only (`src/components/ui` is unmodified shadcn); the theme is an
-  “Ink & Iris” editorial palette with `next/font` (Newsreader display serif, Inter body, JetBrains Mono)
-- **mermaid** for diagrams, **vitest** for logic tests, **Playwright + axe-core** for route and accessibility e2e
-- Day/night toggle: `data-theme` on `<html>`, persisted in `localStorage`, with a system-preference default
-  and a no-flash inline script. Light/dark palettes are plain CSS variables — no `next-themes` dependency.
+- **Tailwind CSS v4** + shadcn/ui primitives; the “Ink & Iris” editorial palette (Newsreader / Inter /
+  JetBrains Mono, self-hosted via fontsource) is plain CSS variables mapped onto the semantic tokens,
+  WCAG-AA tuned for both themes
+- **mermaid** for the themed figure galleries; the hand-drawn flow-panel renderer parses the same
+  mermaid sources into typed node chains
+- **vitest** for logic and content invariants (80 tests), **Playwright + axe-core** for the
+  every-route-in-both-themes a11y gate
+- Day/night via `data-theme` + `adsd.theme`, with a no-flash inline script
 
 ## Develop
 
 ```bash
 npm ci
 npm run dev        # local dev server
-npm test           # unit tests (src/lib)
-npm run e2e        # a11y + render checks against a built site
+npm test           # unit + invariant tests
+npm run lint
+npm run typecheck
+npm run build && npm run verify
+npm run e2e        # axe + render checks against a built site (221 checks)
 node scripts/audit-claims.mjs   # warnings when checked claims go stale
 ```
 
 ## Publish to GitHub Pages
 
-The included `.github/workflows/pages.yml` builds, tests, verifies asset paths and deploys `out/` to
-Pages on every push to `main`; set **Settings → Pages → Source: GitHub Actions**. No basePath changes are
-needed: the workflow passes `NEXT_PUBLIC_BASE_PATH=/<repo-name>` automatically, and the post-build
-verifier fails the CI if any route references an asset outside that base path.
-
-```bash
-NEXT_PUBLIC_BASE_PATH=/<repo-name> npm run build   # out/ then contains the deployable site
-npm run verify
-```
+`.github/workflows/pages.yml` builds, tests, verifies asset paths and deploys `out/` to Pages on push to
+`main` (Settings → Pages → Source: GitHub Actions). The workflow passes
+`NEXT_PUBLIC_BASE_PATH=/<repo-name>` automatically and the post-build verifier fails CI on any
+out-of-base asset reference.
 
 ## Layout
 
-- `src/data/*-book.ts` — the long-form chapters (edit prose here; every page renders it through `src/components/book.tsx`)
-- `src/app/modules/*` — lesson plans: diagrams (mermaid), section bullets, grids, prompts, worked code
-- `src/lib/*` — the code you can run and read: calculators, routers, ledgers, SLO math, search — fully unit-tested
-- `examples/*.py` — Python mirrors of each module’s core mechanism
+- `src/data/foundations.tsx` — the white→green belt units (edit prose here)
+- `src/data/*-book.ts` — the long-form hall chapters; `*-deep.ts` the deep dives; `<id>.ts` the lesson plans
+- `src/data/meta.ts`, `src/data/quiz.ts`, `src/data/module-extras.ts` — the merged-academy metadata
+- `src/lib/progress.tsx`, `src/lib/belts.ts` — XP/belt store; `src/lib/case-registry.ts` — drills
+- `src/internals/` — the ported animated-diagram engine (types, scenes, tracks, SceneRenderer, player)
+- `src/components/hall-page.tsx` + `hall-view.tsx` — the hall renderer shared by `/halls/[id]` and `/modules/[id]`
+- `src/lib/*` — the code you can run and read: calculators, routers, ledgers, SLO math, search
 - `e2e/`, `scripts/` — accessibility gate, build manifest and verification
 
 Knowledge is only dangerous when it is unverifiable, so the claims registry and the stale-claim audit
