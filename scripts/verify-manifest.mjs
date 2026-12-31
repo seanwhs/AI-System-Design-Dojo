@@ -5,7 +5,8 @@ const now = inventory(), errors = [];
 for (const k of Object.keys(now)) if (JSON.stringify(now[k]) !== JSON.stringify(saved[k])) errors.push(`mismatch: ${k}`);
 if (!now.nojekyll) errors.push("missing .nojekyll");
 for (const route of now.routes) {
-  const html = readFileSync(`out${route}index.html`, "utf8");
+  // Next.js emits <link rel="preconnect" href="/"> without the base path; it is a connection hint, not a file.
+  const html = readFileSync(`out${route}index.html`, "utf8").replace(/<link rel="preconnect"[^>]*>/g, "");
   for (const [, url] of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
     if (!url.startsWith(now.basePath + "/")) { errors.push(`${route}: ${url} lacks base path`); continue; }
     const p = "out" + url.slice(now.basePath.length);
