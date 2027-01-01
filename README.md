@@ -1,36 +1,21 @@
-# AI Design System Dojo — merged edition
+# AI Design System Dojo
 
-A static study academy that takes you from *“what is AI, really?”* to designing production AI systems that fail safely. It connects AI literacy to architecture, evidence, security, reliability, governance and unit economics—with hands-on practice throughout. It merges two lineages into one continuous, belt-tracked path:
+An independent, self-paced learning academy that takes learners from *“what is AI, really?”* to designing production AI systems that fail safely. The curriculum connects first principles, practical experiments and production engineering into one coherent learning path.
 
-- **AI Literacy Lab** (white → green belts) — the SEAME strands, rules vs learning, k-NN, the
-  engine-model-application stack, bias mechanisms, the confusion matrix and the accuracy trap, privacy
-  and the two unpriced costs. Nine foundations units, each pairable with a live lab.
-- **AI System Design Dojo** (blue → black belts) — nine halls of production discipline: control plane,
-  retrieval, agents, idempotency, inference, evaluation, security, economics, observability. Each hall
-  pairs a tight lesson plan (diagrams, deep dives, grids, prompts, Python + TypeScript engines) with a
-  long-form textbook chapter: key terms, worked examples, named patterns and anti-patterns, interview
-  questions with their traps, and XP-bearing takeaways.
+## What the academy includes
 
-Around the curriculum:
+- **Foundations** — AI concepts, rules versus learning, k-NN, the engine-model-application stack, bias, evaluation, privacy and responsible use.
+- **Nine production halls** — control planes, retrieval, agents, idempotency, inference, evaluation, security, economics and observability. Each hall combines lesson plans, long-form chapters, diagrams, worked examples, patterns, anti-patterns, interview questions and takeaways.
+- **Belt progression with XP** — read halls (+25), units (+10), drills (scored), quizzes (10/correct), internals checkpoints (+15). Progress is stored in `localStorage` (`adsd.progress.v1`); no account or telemetry is required.
+- **Incident drills** — evidence panels, flow-panel state machines, scored decisions and postmortems.
+- **Architecture decision records** — `/decisions/` and full records at `/adr/`, with module filters and supersession chains.
+- **Live labs** — k-NN playground, bias simulator, threshold explorer, rule chatbot, calculators and KV-cache exercises. Deterministic seeds and no backend required.
+- **Data internals** — animated database lessons covering B+tree splits, hash-join spills, deadlock cycles, WAL recovery, MVCC visibility and buffer pools.
+- **Capstones and trade-offs** — design briefs, grading criteria, reference decisions, a trade-off arena, problem bank and interview flashcards.
+- **Searchable reference tools** — glossary, learning paths, failure playbook, field guide, design grader, claims registry and whole-corpus search.
+- **Architecture cookbook** — practical patterns spanning enterprise knowledge work, support, document processing, commerce, IT, SRE, software delivery, analytics, healthcare, finance, public services and industrial operations.
 
-- **Belt progression with XP** — read halls (+25), units (+10), drills (scored), quizzes (10/correct),
-  internals checkpoints (+15). The belt chip in the topbar is earned, never declared; progress lives in
-  `localStorage` (`adsd.progress.v1`), no accounts, no telemetry.
-- **Five incident drills** with evidence panels, flow-panel state machines, scored decisions and postmortems.
-- **16 architecture decision records** (`/decisions/`, full records at `/adr/`) with module filters and
-  supersession chains.
-- **Live labs** — k-NN playground, bias simulator, threshold explorer, rule chatbot, 12 calculators and
-  the KV-cache lab. Deterministic seeds, fully offline.
-- **A data-internals wing** (`/internals/`) — twelve animated database lessons (B+tree splits, hash-join
-  spills, deadlock cycles, WAL crash recovery, MVCC visibility, buffer pools…) ported from the
-  DB-Internals scene engine: every frame is a pure-data `SceneSpec`, played back by a generic SVG
-  renderer with a CSS-transition animation contract, beat-marked scrubbing, telemetry, per-engine lens
-  notes and grounded sources. A11y-clean and reduced-motion aware.
-- **9 capstones**, the **16-row trade-off arena**, a **22-item problem bank** plus **54 interview
-  flashcards** in the grading hall, a merged **glossary** (~140 terms), learning paths, failure playbook,
-  field guide, design grader, references and a whole-corpus **⌘K search** overlay.
-- **Claims registry** — every figure is *illustrative* unless a page cites a checked claim
-  (`src/data/claims.ts`), audited for staleness on every build.
+The site is designed to be independently explored, locally usable and progressively mastered. Figures are illustrative unless a page cites a checked claim; the claims registry is audited during CI.
 
 ## Stack
 
@@ -68,7 +53,7 @@ out-of-base asset reference.
 
 - `src/data/foundations.tsx` — the white→green belt units (edit prose here)
 - `src/data/*-book.ts` — the long-form hall chapters; `*-deep.ts` the deep dives; `<id>.ts` the lesson plans
-- `src/data/meta.ts`, `src/data/quiz.ts`, `src/data/module-extras.ts` — the merged-academy metadata
+- `src/data/meta.ts`, `src/data/quiz.ts`, `src/data/module-extras.ts` — the curriculum metadata
 - `src/lib/progress.tsx`, `src/lib/belts.ts` — XP/belt store; `src/lib/case-registry.ts` — drills
 - `src/internals/` — the ported animated-diagram engine (types, scenes, tracks, SceneRenderer, player)
 - `src/components/hall-page.tsx` + `hall-view.tsx` — the hall renderer shared by `/halls/[id]` and `/modules/[id]`

@@ -10,7 +10,7 @@ export default function FoundationsPage() {
     <div className="crumb"><Link href="/">Dojo</Link> / Foundations</div>
     <span className="kicker reveal">White · Yellow · Green belts</span>
     <h1 className="pagetitle reveal">Foundations</h1>
-    <p className="lede reveal">The AI Literacy Lab course, distilled: how machines actually learn, how to break them on purpose, and
+    <p className="lede reveal">A practical introduction to AI, distilled: how machines actually learn, how to break them on purpose, and
       how to talk about them without magic. Nine units, each pairable with a live lab.</p>
     <div className="toc-pill-row reveal">
       {FOUNDATIONS.map((u, i) => (

@@ -107,19 +107,19 @@ export default function Home() {
     </div>
 
     <div className="section">
-      <span className="kicker reveal">Two lineages, one dojo</span>
-      <h2 className="sect reveal">Where this material comes from</h2>
-      <div className="grid g2" style={{ marginTop: 24 }}>
-        <div className="card reveal"><h3>AI Literacy Lab</h3>
-          <p>A complete teaching kit for computing educators: two books, a workbook, a browser lab and a mastery tracker.
-            It supplies this dojo’s <strong>white→green belts</strong> — the SEAME strands, the engine-model-application stack,
-            k-NN, bias mechanisms, the confusion matrix and the accuracy trap. Everything runs offline; no accounts, no API keys.</p>
-          <div className="chips"><span className="chip">SEAME</span><span className="chip">k-NN</span><span className="chip">bias</span><span className="chip">evaluation</span><span className="chip">CC BY-SA 4.0 docs</span></div></div>
-        <div className="card reveal"><h3>AI System Design Dojo</h3>
-          <p>A textbook-style site for designing production AI systems that fail safely — a study companion for senior design
-            interviews and real design reviews. It supplies the <strong>blue→black belts</strong>: nine chapters, ADRs, calculators,
-            incident drills, capstones and the arena. Every figure is illustrative unless a page cites a checked claim.</p>
-          <div className="chips"><span className="chip">nine chapters</span><span className="chip">ADRs</span><span className="chip">drills</span><span className="chip">capstones</span><span className="chip">claims registry</span></div></div>
+      <span className="kicker reveal">A unified learning environment</span>
+      <h2 className="sect reveal">One connected path from first principles to production</h2>
+      <p className="lede reveal" style={{ fontSize: 16.5 }}>The curriculum is designed as one continuous experience: understand the mechanisms, experiment with working models, make architecture choices, and learn to operate systems responsibly.</p>
+      <div className="grid g3" style={{ marginTop: 24 }}>
+        <div className="card reveal"><h3>Learn the foundations</h3>
+          <p>Build practical intuition for data, rules, machine learning, model behavior, bias, uncertainty, evaluation and responsible use.</p>
+          <div className="chips"><span className="chip">First principles</span><span className="chip">Hands-on labs</span><span className="chip">Critical thinking</span></div></div>
+        <div className="card reveal"><h3>Design real systems</h3>
+          <p>Explore architecture patterns, retrieval, agents, inference, security, observability, reliability and the economics of production AI.</p>
+          <div className="chips"><span className="chip">Architecture</span><span className="chip">Decision records</span><span className="chip">Trade-offs</span></div></div>
+        <div className="card reveal"><h3>Prove and improve</h3>
+          <p>Practice with incident drills, capstones, evaluation exercises and operational scenarios that make failure modes visible before launch.</p>
+          <div className="chips"><span className="chip">Evaluation</span><span className="chip">Resilience</span><span className="chip">Governance</span></div></div>
       </div>
     </div>
     <Pager next={["/foundations/", "Begin: Foundations"]} />

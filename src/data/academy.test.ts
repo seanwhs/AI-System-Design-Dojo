@@ -11,7 +11,7 @@ describe("foundations course", () => {
     expect(ids.size).toBe(9);
     for (const u of FOUNDATIONS) expect(["White belt", "Yellow belt", "Green belt"]).toContain(u.tag);
   });
-  it("supplies the merged glossary terms", () => {
+  it("supplies the academy glossary terms", () => {
     expect(FOUNDATION_TERMS.length).toBeGreaterThanOrEqual(15);
     for (const t of FOUNDATION_TERMS) expect(t.plain.length).toBeGreaterThan(20);
   });

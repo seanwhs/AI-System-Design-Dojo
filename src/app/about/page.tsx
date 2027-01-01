@@ -29,26 +29,16 @@ export default function About() {
     </div>
 
     <div className="section">
-      <h2 className="sect reveal">How the merge works</h2>
+      <h2 className="sect reveal">How this learning environment works</h2>
       <div className="grid g2" style={{ marginTop: 18 }}>
-        <div className="card reveal"><h3>From AI Literacy Lab</h3>
-          <p>The foundations course (white→green belts): the AI-literacy definition and five verbs, the SEAME strands,
-            rules-vs-examples, k-NN, the engine-model-application stack, bias mechanisms, the confusion matrix and accuracy trap,
-            privacy and the two unpriced costs. The four lab engines (k-NN, rules, bias, evaluation) run live on the
-            <Link href="/labs/"> labs page</Link> — deterministic seeds, no backend.</p></div>
-        <div className="card reveal"><h3>From AI System Design Dojo</h3>
-          <p>The production curriculum (blue→black belts): all nine long-form chapters with their key terms, patterns, anti-patterns,
-            worked examples and interview questions; 16 ADRs; 12 calculators and the KV-cache lab; 5 incident drills with postmortems;
-            9 capstones; the 16-row trade-off arena; the claims registry; and the five learning paths.</p></div>
-        <div className="card reveal"><h3>What was added in the merge</h3>
-          <p>The belt progression with XP (localStorage, no accounts), the unified glossary across both corpora, whole-corpus search (⌘K),
-            the foundations curriculum distilled into nine units, hand-drawn mechanism diagrams, and the reading-progress + takeaways
-            tracking that ties each hall to your belt — plus a <Link href="/internals/">data-internals wing</Link> of twelve animated
-            database lessons wired to the halls that need them.</p></div>
-        <div className="card reveal"><h3>Licenses</h3>
-          <p>Foundations material adapted from the AI Literacy Lab course (<strong>CC BY-SA 4.0</strong> for docs and media; MIT for code).
-            Systems material from the AI System Design Dojo. This merged study site keeps the same spirit: offline-capable, no accounts,
-            no telemetry, no API keys. Attribute “AI Design System Dojo, merged edition”.</p></div>
+        <div className="card reveal"><h3>A progressive curriculum</h3>
+          <p>Start with the mechanics of AI: data, rules, models, learning, uncertainty, bias and evaluation. Progress into production architecture through nine halls covering retrieval, agents, control planes, inference, security, economics and observability.</p></div>
+        <div className="card reveal"><h3>Practice, not just reading</h3>
+          <p>Interactive labs, calculators, animated data-internals lessons, incident drills, architecture patterns, decision records, capstones and quizzes turn concepts into repeatable engineering skills.</p></div>
+        <div className="card reveal"><h3>Designed for independent study</h3>
+          <p>The site works without an account, backend service or API key. Learning progress is stored locally in your browser. Search, theme preferences and progress tracking are designed to keep the experience self-contained.</p></div>
+        <div className="card reveal"><h3>Evidence and licensing</h3>
+          <p>Claims are labelled as illustrative unless supported by checked sources. External references are provided for further reading. Third-party materials and dependencies remain subject to their respective licenses and notices.</p></div>
       </div>
     </div>
 
@@ -57,7 +47,7 @@ export default function About() {
       <div className="author"><span className="monogram" aria-hidden>SW</span>
         <p className="lede" style={{ fontSize: 17 }}>Sean Wong is an Enterprise Architect, AI-Native Full-Stack Developer, and ACTA-certified
           Technical Trainer based in Singapore, working at the intersection of agentic AI engineering and cybersecurity operations.</p></div>
-      <p>This dojo is built around the move he trains: a pilot shows that a model can do a task; a production system also has to say
+      <p>This learning environment is built around a practical principle: a pilot shows that a model can do a task; a production system also has to say
         who may do it, what happens when it fails, what it costs and how anyone would know. The themed reference list behind every hall
         lives at <Link href="/references/">references</Link>.</p>
     </div>

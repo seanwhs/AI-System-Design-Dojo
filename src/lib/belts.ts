@@ -1,4 +1,4 @@
-/** Belt progression for the merged academy. XP thresholds mirror the curriculum:
+/** Belt progression for the learning curriculum. XP thresholds mirror the curriculum:
  *  foundations → labs → halls → drills → capstones/mastery. */
 export interface Belt {
   name: string;

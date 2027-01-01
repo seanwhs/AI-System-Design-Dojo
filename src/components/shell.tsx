@@ -163,9 +163,9 @@ export default function Shell({ children }: { children: ReactNode }) {
     <footer className="site-footer">
       <div className="footgrid">
         <div><strong style={{ fontFamily: "var(--serif)", color: "var(--ink)" }}>AI Design System Dojo</strong><br />
-          A merged study academy.<br />Knowledge is only dangerous when it is unverifiable.</div>
-        <div>Foundations adapted from <strong>AI Literacy Lab</strong> (MIT code · CC BY-SA 4.0 docs)<br />
-          Systems content from <strong>AI System Design Dojo</strong> (static textbook)<br />
+          An independent, hands-on academy for understanding and engineering dependable AI systems.<br />Knowledge is only dangerous when it is unverifiable.</div>
+        <div>Learn the foundations, explore production architecture, and test your decisions through practical exercises.<br />
+          No account, telemetry, backend service or API key required.<br />
           Every figure is illustrative unless the page cites a checked claim.</div>
         <nav aria-label="More"><Link href="/paths/">Learning paths</Link> · <Link href="/playbook/">Failure playbook</Link> · <Link href="/field-guide/">Field guide</Link> · <Link href="/references/">References</Link> · <Link href="/search/">Search</Link></nav>
       </div>

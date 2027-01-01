@@ -43,7 +43,7 @@
 
 /* ============================================================
    AI DESIGN SYSTEM DOJO — "Ink & Iris" design system
-   Merged academy: AI Literacy Lab × AI System Design Dojo
+   Independent AI learning academy
    Palette tuned for WCAG AA: every text token ≥4.5:1 on its
    background in both themes.
    ============================================================ */
@@ -631,7 +631,7 @@ html[data-theme="dark"] .sr .where { color: var(--iris-deep); }
 
 /* ============================================================
    Legacy textbook classes — restyled to Ink & Iris so every
-   pre-existing route inherits the merged design.
+   pre-existing route inherits the shared design system.
    ============================================================ */
 .page h1 { font-family: var(--serif); font-size: clamp(2rem, 4.4vw, 3rem); font-weight: 600; letter-spacing: -0.018em; margin: 0.2rem 0 1rem; text-wrap: balance; }
 .page h2 { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; letter-spacing: -0.01em;

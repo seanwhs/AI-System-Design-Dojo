@@ -157,7 +157,7 @@ function PatternLab() {
           )}
         </div>
         {res && <div style={{ marginTop: 8 }}>{matrixTable(res.M, res.labels, <p className="small muted" style={{ margin: "6px 0 0" }}>70/30 split on seed 42 — the same default the course app uses.</p>)}</div>}
-        <div className="notice small"><b>Engine:</b> <code className="mono">classifyKnn(point, dataset, k) → {"{ label, votes, confidence }"}</code> — the same engine the Literacy Lab teaches. The application around it decides what you may click, which ks you may pick, and how honest the readouts are.</div>
+        <div className="notice small"><b>Engine:</b> <code className="mono">classifyKnn(point, dataset, k) → {"{ label, votes, confidence }"}</code> — the deterministic classifier used in this learning environment. The application around it decides what you may click, which ks you may pick, and how honest the readouts are.</div>
       </div>
     </div>
   );

@@ -3,7 +3,7 @@ import { buildSearchIndex, searchEntries } from "./search-index";
 
 describe("whole-corpus search", () => {
   const index = buildSearchIndex();
-  it("indexes every section of the merged academy", () => {
+  it("indexes every section of the learning academy", () => {
     expect(index.length).toBeGreaterThan(400);
     for (const e of index) {
       expect(e.t.length).toBeGreaterThan(0);

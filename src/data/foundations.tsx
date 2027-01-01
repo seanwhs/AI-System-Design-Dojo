@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
-/** The AI Literacy Lab course, distilled into nine units (white → green belts). */
+/** Foundational AI curriculum distilled into nine progressive units. */
 
 export interface FoundationTerm { term: string; plain: string }
 

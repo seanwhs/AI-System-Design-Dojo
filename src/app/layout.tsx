@@ -12,8 +12,8 @@ import "./globals.css";
 
 export const metadata = {
   authors: [{ name: "Sean Wong" }],
-  title: { default: "AI Design System Dojo — from first principles to production systems", template: "%s · AI Design System Dojo" },
-  description: "A complete AI engineering academy: learn how machines learn, then design production systems with retrieval, evaluation, security, governance, reliability and unit economics. Includes 40 use-case patterns, hands-on labs, incident drills, decision records and capstones.",
+  title: { default: "AI Design System Dojo — an independent AI engineering academy", template: "%s · AI Design System Dojo" },
+  description: "An independent, hands-on AI engineering academy: learn how machines learn, then design production systems with retrieval, evaluation, security, governance, reliability and unit economics. Includes 40 use-case patterns, hands-on labs, incident drills, decision records and capstones.",
   keywords: ["AI system design", "AI literacy", "LLM infrastructure", "RAG", "agents", "architecture decision records", "SLOs", "inference serving", "database internals", "AI governance", "LLM security", "AI evaluation", "agentic systems", "AI architecture patterns"],
   icons: { icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%8B%3C/text%3E%3C/svg%3E" },
 };
