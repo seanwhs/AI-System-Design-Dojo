@@ -59,6 +59,14 @@ const SECTIONS: [string, string, Ref[]][] = [
     { title: "Anthropic — How Anthropic’s engineers turn ideas into AI agents", note: "A field methodology covering use-case prioritization, discovery, design, evaluation, shadow operation, go-live and sustained ownership.", url: "https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents" },
     { title: "Anthropic — How we built our multi-agent research system", note: "Lessons on parallel research agents, orchestration, evaluation, coordination and the operational complexity introduced by multi-agent designs.", url: "https://www.anthropic.com/research/multi-agent-research-system" },
   ]],
+  ["RAG pipeline security and data boundaries", "Practical controls for the full retrieval lifecycle: ingestion, indexing, authorization, generation, caching, tool hand-off and deletion.", [
+    { title: "OWASP — Retrieval-Augmented Generation Security Cheat Sheet", note: "Pipeline-specific threats and controls, including provenance, chunk-level access metadata, tenant isolation, output validation, cache invalidation, connector supply chain and fail-closed behavior.", url: "https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html" },
+    { title: "OWASP AI Security and Privacy Guide", note: "A lifecycle-oriented view of AI assets, data flows, threats, evidence, continuous validation and operational accountability.", url: "https://github.com/OWASP/www-project-ai-security-and-privacy-guide" },
+  ]],
+  ["Agent control planes and graduated autonomy", "Treat the harness, identity, permissions, memory, connectors and network boundary as part of the system—not incidental glue.", [
+    { title: "Cloud Security Alliance — AI Agents: Reference Architecture and Control Plane", note: "A vendor-neutral vocabulary for agent capabilities, operational domains, governance, safety, security and accountability.", url: "https://cloudsecurityalliance.org/artifacts/ai-agents-architecture-and-control-plane" },
+    { title: "Australian Cyber Security Centre — Careful adoption of agentic AI services", note: "Recommends phased autonomy, least privilege, containment, incident response, auditable actions and fail-safe defaults.", url: "https://www.cyber.gov.au/publication/careful-adoption-of-agentic-ai-services" },
+  ]],
   ["Economics and operations", "Unit economics and the FinOps canon the ledger implements.", [
     { title: "FinOps Foundation — Unit Economics", note: "Cost per token as the starting unit, expanding toward outcome measures — the checked claim behind cost per successful task.", url: "https://www.finops.org/framework/capabilities/unit-economics/", checked: true },
     { title: "SRE Workbook — Implementing SLOs (and the error-budget arithmetic)", note: "Budgets, burn rates and the politics of honest targets; pairs with the observability chapter.", url: "https://sre.google/workbook/implementing-slos/" },

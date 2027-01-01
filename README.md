@@ -110,3 +110,12 @@ The homepage now presents a responsive six-stage learning journey (understand �
 The architecture cookbook now contains **40 use-case patterns across 14 domains**, including clinical documentation, medical evidence synthesis, KYC investigation, financial close, citizen-service navigation, formative tutoring, rights-aware content transformation, predictive maintenance, regulatory change monitoring, federated enterprise search, API integration building and returns/warranty triage. Search now includes failure modes and outcome measures. The page adds a reusable production design-review sequence and an example evaluation contract for permission-aware enterprise assistants.
 
 The research shelf now includes the NIST Generative AI Profile, OWASP LLM Application Top 10 (2025), OWASP GenAI resources, and current practitioner material on agent delivery and multi-agent research. These are guidance and research inputs—not claims that a particular implementation is compliant or safe. See `/references/` for annotations and source links.
+
+
+## 2027 experience and curriculum update
+
+The homepage now uses a clearer learning promise—understand AI, then engineer systems people can trust—and a dedicated Decision Records action with a compact explanation of what learners will find. The primary navigation moves to a second full-width row on wide-but-constrained desktop viewports, preventing the final navigation links from being clipped between the wordmark and utility controls. Hero actions wrap deliberately at narrow widths.
+
+The architecture cookbook now includes additional worked patterns for meeting intelligence, claims evidence triage, visual quality inspection, supplier due diligence, proposal generation, multilingual content operations, accessibility remediation, public-service correspondence and model/prompt release management. These additions emphasize evidence lineage, permission boundaries, human approval, operational measures and explicit failure modes.
+
+The reference library has also been extended with current OWASP RAG pipeline security guidance and agent control-plane / graduated-autonomy resources. See `/references/` for the annotated reading list.

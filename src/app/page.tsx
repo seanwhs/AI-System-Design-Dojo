@@ -10,7 +10,7 @@ const BEYOND: [string, string, string, string][] = [
   ["🏗️", "Capstones", "Nine invented briefs with constraints, graded criteria and reference decisions", "/capstones/"],
   ["📜", "Decision records", "Sixteen ADRs with the alternatives that lost and the pains each choice accepted", "/decisions/"],
   ["⚔️", "Trade-off arena", "Sixteen standoffs — RAG vs fine-tuning, shadow vs canary — with the boundary to measure", "/arena/"],
-  ["🧩", "Use-case patterns", "40 searchable architecture recipes across 17 domains, from healthcare and finance to public services, industry, developer platforms and enterprise operations", "/patterns/"],
+  ["🧩", "Use-case patterns", "49 searchable architecture recipes across 25+ domains, from healthcare and finance to public services, industry, developer platforms and enterprise operations", "/patterns/"],
   ["🎞️", "Data internals", "Animated database lessons: B-tree splits, WAL recovery, MVCC, buffer pools — see the data move", "/internals/"],
   ["📖", "Glossary", "Every key term from every hall plus the foundations, in one searchable place", "/glossary/"],
   ["🎯", "Grading hall", "A 22-item problem bank with rationales, plus interview flashcards from every chapter", "/grading/"],
@@ -31,12 +31,12 @@ export default function Home() {
           <div className="hero-copy">
             <span className="hero-badge"><span className="dot" />Foundations → production · one continuous learning path</span>
             <p className="hero-eyebrow">Understand the intelligence. Engineer the system.</p>
-            <h1>From <span className="grad">AI fundamentals</span> to systems you can trust.</h1>
-            <p className="lede">Go from “what is AI, really?” to designing production systems that fail safely. Learn how machines learn, then put them to work—with the retrieval, evaluation, security, reliability, and economics real-world systems demand.</p>
+            <h1>Understand AI. <span className="grad">Engineer systems</span> people can trust.</h1>
+            <p className="lede">Start with “what is AI, really?” and work your way to production systems that fail safely. Learn how machines learn, then design systems that retrieve evidence, use tools responsibly, prove their behavior, protect people and data, and remain reliable and economically sustainable in the real world.</p>
             <div className="btnrow hero-actions">
               <Link className="btn primary" href="/foundations/">🥋 Start learning</Link>
               <Link className="btn ghost" href="/halls/">Explore the nine halls</Link>
-              <Link className="btn ghost" href="/decisions/">📜 Decision records</Link>
+              <Link className="btn decision-cta" href="/decisions/"><span aria-hidden="true">📜</span><span><strong>Decision records</strong><small>See the trade-offs behind the architecture</small></span><span aria-hidden="true">→</span></Link>
             </div>
             <div className="hero-proof"><span>● No account required</span><span>● Hands-on labs</span><span>● Learn at your pace</span></div>
           </div>
@@ -61,7 +61,7 @@ export default function Home() {
     <div className="section hero-value-section">
       <span className="kicker reveal">A complete engineering journey</span>
       <h2 className="sect reveal">Not just how to make AI work. How to make it dependable.</h2>
-      <p className="lede reveal" style={{fontSize:16.5}}>The academy connects the science of learning to the engineering of dependable products. You will learn to choose the right level of intelligence, prove that it works for the right users, constrain what it can do, and keep it useful when data, models, providers or workloads change.</p>
+      <p className="lede reveal" style={{fontSize:16.5}}>Move from concepts to consequential engineering. Compare rules, classical machine learning, foundation models and agents; choose the smallest system that solves the job; then validate it against real users, hostile inputs, changing data, provider outages and operating costs. The goal is not maximum autonomy. It is useful capability with measurable boundaries, accountable decisions and a safe path when things go wrong.</p>
       <div className="grid g4 hero-value-grid">
         <div className="card reveal"><div className="ic">🧠</div><h3>Understand</h3><p>Build intuition for data, rules, machine learning, neural networks, language models, uncertainty and bias.</p></div>
         <div className="card reveal"><div className="ic">🧱</div><h3>Architect</h3><p>Design retrieval, context pipelines, tool use, workflows, agents, data contracts and human-in-the-loop systems.</p></div>
