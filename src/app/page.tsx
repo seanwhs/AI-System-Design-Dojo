@@ -10,6 +10,7 @@ const BEYOND: [string, string, string, string][] = [
   ["🏗️", "Capstones", "Nine invented briefs with constraints, graded criteria and reference decisions", "/capstones/"],
   ["📜", "Decision records", "Sixteen ADRs with the alternatives that lost and the pains each choice accepted", "/decisions/"],
   ["⚔️", "Trade-off arena", "Sixteen standoffs — RAG vs fine-tuning, shadow vs canary — with the boundary to measure", "/arena/"],
+  ["🧩", "Use-case patterns", "28 architecture recipes across knowledge work, healthcare, finance, operations, education, commerce and platform AI", "/patterns/"],
   ["🎞️", "Data internals", "Animated database lessons: B-tree splits, WAL recovery, MVCC, buffer pools — see the data move", "/internals/"],
   ["📖", "Glossary", "Every key term from every hall plus the foundations, in one searchable place", "/glossary/"],
   ["🎯", "Grading hall", "A 22-item problem bank with rationales, plus interview flashcards from every chapter", "/grading/"],

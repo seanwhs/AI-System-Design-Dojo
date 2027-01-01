@@ -78,3 +78,27 @@ out-of-base asset reference.
 
 Knowledge is only dangerous when it is unverifiable, so the claims registry and the stale-claim audit
 run in CI. PRs welcome — with prose, not marketing.
+
+## Expanded use-case architecture cookbook
+
+The `/patterns/` route adds a searchable, domain-filtered architecture cookbook with 28 practical patterns spanning:
+
+- Enterprise knowledge work, support copilots, document intake and contract review
+- Commerce discovery and personalized onboarding
+- IT service desks, incident response, SRE runbooks and data-quality triage
+- Code review, modernization and test generation
+- Natural-language analytics, research synthesis and synthetic data
+- Clinical documentation and literature evidence workflows
+- Fraud investigation and financial-close reconciliation
+- Demand planning, procurement and citizen-service navigation
+- Adaptive education, content studios, multi-agent research, voice and edge AI
+
+Each pattern includes a fit statement, reference flow, security/operational controls, outcome measures, a characteristic failure mode and a worked example. These are design prompts rather than prescriptive blueprints: validate each against the actual workload, threat model, legal context and operating model.
+
+The failure playbook has also been extended with additional scenarios covering tenant isolation, atomic publication, delegated-agent privileges, durable checkpoints, ambiguous intent, operation reconciliation, fairness under load, cancellation, benchmark leakage, judge calibration, memory authorization, egress controls, telemetry redaction, multi-agent economics and sampling bias.
+
+The references page now includes recent architecture guidance from AWS, Google Cloud and Microsoft on agentic-system design, graduated autonomy, security, evaluation and observability. These vendor sources are explicitly presented as guidance to evaluate—not as independently verified universal rules. The project’s checked-claim registry remains the authority for numeric claims used elsewhere in the curriculum.
+
+### New route
+
+- `/patterns/` — searchable architecture cookbook; filter by domain or search across use cases, flows, controls and examples.

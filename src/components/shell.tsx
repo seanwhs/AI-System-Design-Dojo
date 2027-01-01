@@ -17,6 +17,7 @@ const NAV = [
   ["/capstones/", "Capstones"],
   ["/decisions/", "Decisions"],
   ["/arena/", "Arena"],
+  ["/patterns/", "Use cases"],
   ["/glossary/", "Glossary"],
   ["/grading/", "Grading"],
   ["/internals/", "Internals"],
