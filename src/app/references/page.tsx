@@ -73,6 +73,15 @@ const SECTIONS: [string, string, Ref[]][] = [
     { title: "AWS Architecture Blog — Inside an enterprise AI agent", note: "A governed, observable agent loop with graduated autonomy, fail-safe defaults, structured tool interfaces and cost-aware model routing.", url: "https://aws.amazon.com/blogs/architecture/inside-an-enterprise-ai-agent-a-governed-observable-loop-architecture/" },
     { title: "AWS Prescriptive Guidance — Hardening generative AI applications", note: "Adversarial testing, access control, auditability and lifecycle security practices for pre-production hardening.", url: "https://docs.aws.amazon.com/prescriptive-guidance/latest/gen-ai-lifecycle-operational-excellence/preprod-hardening.html" },
   ]],
+  ["Database engines and storage internals", "Primary documentation for the storage, indexing, transaction, query-planning and recovery mechanisms explored in the animated internals lessons. Engine behavior is version-specific: use these sources to verify details for the database you operate.", [
+    { title: "PostgreSQL — Database Page Layout", note: "Page structure, tuple headers, item identifiers and the physical organization behind heap storage and index access.", url: "https://www.postgresql.org/docs/current/storage-page-layout.html" },
+    { title: "PostgreSQL — Routine Vacuuming and the Visibility Map", note: "How vacuum maintains visibility information and why index-only scans sometimes still need heap visits.", url: "https://www.postgresql.org/docs/current/routine-vacuuming.html" },
+    { title: "PostgreSQL — Write-Ahead Logging", note: "The write-ahead rule, WAL records, checkpoints and crash recovery foundations.", url: "https://www.postgresql.org/docs/current/wal-intro.html" },
+    { title: "PostgreSQL — Transaction Isolation", note: "MVCC snapshots, isolation guarantees and serialization anomalies in PostgreSQL.", url: "https://www.postgresql.org/docs/current/transaction-iso.html" },
+    { title: "MySQL 8.4 — InnoDB Architecture", note: "Buffer pool, change buffer, redo log, undo log and background threads in the InnoDB storage engine.", url: "https://dev.mysql.com/doc/refman/8.4/en/innodb-architecture.html" },
+    { title: "SQLite — Architecture", note: "The pager, B-tree, page cache, rollback journal and WAL layers in a compact embedded database.", url: "https://www.sqlite.org/arch.html" },
+    { title: "SQLite — Write-Ahead Logging", note: "WAL operation, checkpointing, concurrency characteristics and operational trade-offs.", url: "https://www.sqlite.org/wal.html" },
+  ]],
   ["Economics and operations", "Unit economics and the FinOps canon the ledger implements.", [
     { title: "FinOps Foundation — Unit Economics", note: "Cost per token as the starting unit, expanding toward outcome measures — the checked claim behind cost per successful task.", url: "https://www.finops.org/framework/capabilities/unit-economics/", checked: true },
     { title: "SRE Workbook — Implementing SLOs (and the error-budget arithmetic)", note: "Budgets, burn rates and the politics of honest targets; pairs with the observability chapter.", url: "https://sre.google/workbook/implementing-slos/" },

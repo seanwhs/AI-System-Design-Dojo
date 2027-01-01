@@ -32,6 +32,36 @@ export default function InternalsIndexClient() {
       <div className="notice reveal"><b>Your record.</b> Completed: {progress.data.internals.completed.map((id) => CATALOG.find((l) => l.id === id)?.title ?? id).join(" · ")}. Checkpoints award +15 XP each.</div>
     ) : null}
 
+    <section className="section reveal" aria-labelledby="internals-role">
+      <span className="kicker">How this fits the academy</span>
+      <h2 className="sect" id="internals-role">The engineering underneath every AI feature</h2>
+      <p className="lede" style={{ fontSize: 17, maxWidth: 820 }}>Data internals is not a separate database course. It is the systems layer that explains why retrieval gets stale, why agents see inconsistent state, why inference slows under memory pressure, and why a workflow can acknowledge a write before it is truly durable. Use these lessons when an architecture decision depends on what the storage and query engine actually guarantees.</p>
+      <div className="grid g3" style={{ marginTop: 18 }}>
+        <article className="card"><div className="ic">01 · Learn</div><h3>Build the mental model</h3><p>Start with row layout, indexes, pages, snapshots and logs. Learn what the database stores and what it must do to answer a query safely.</p><Link href="/foundations/">Review AI foundations →</Link></article>
+        <article className="card"><div className="ic">02 · Connect</div><h3>Trace it into an AI system</h3><p>Follow the same ideas into vector retrieval, feature stores, conversation memory, inference caches and durable agent state.</p><Link href="/halls/retrieval/">Explore retrieval & memory →</Link></article>
+        <article className="card"><div className="ic">03 · Apply</div><h3>Make and test a decision</h3><p>Turn the mechanism into a design choice: index strategy, isolation level, cache policy, retry boundary or recovery objective.</p><Link href="/decisions/">Explore decision records →</Link></article>
+      </div>
+      <div className="notice" style={{ marginTop: 16 }}><b>Suggested route:</b> read one lesson → open its related hall → test the relevant assumption in a lab → record the trade-off → rehearse the failure mode in a drill. You do not need to complete this section before using the rest of the academy.</div>
+    </section>
+
+    <section className="section reveal" aria-labelledby="internals-crosswalk">
+      <span className="kicker">Follow the connection</span>
+      <h2 className="sect" id="internals-crosswalk">From database mechanism to AI design decision</h2>
+      <p className="muted" style={{ maxWidth: 760 }}>These are practical bridges, not analogies for their own sake. Each connection points to the part of the academy where you can apply the concept.</p>
+      <div className="tblwrap">
+        <table className="tbl"><thead><tr><th>Internals concept</th><th>What it changes in AI systems</th><th>Continue learning</th></tr></thead>
+          <tbody>
+            <tr><td><b>Pages, row layout & B-trees</b></td><td>Index size, write amplification, lookup cost and the freshness/consistency contract between source records and retrieval indexes.</td><td><Link href="/halls/retrieval/">Retrieval & memory</Link> · <Link href="/patterns/">RAG patterns</Link></td></tr>
+            <tr><td><b>Planner statistics & join spills</b></td><td>Tail latency, resource contention and why a seemingly simple metadata filter can dominate a retrieval or analytics request.</td><td><Link href="/halls/inference/">Inference & serving</Link> · <Link href="/labs/">Performance labs</Link></td></tr>
+            <tr><td><b>MVCC, isolation & locks</b></td><td>Whether an agent sees a coherent state, whether concurrent actions oversell inventory, and how to prevent duplicate workflow effects.</td><td><Link href="/halls/idempotency/">Idempotency & retries</Link> · <Link href="/drills/">Failure drills</Link></td></tr>
+            <tr><td><b>WAL, checkpoints & recovery</b></td><td>When a tool call is durable, how to resume an interrupted agent run, and what an honest success acknowledgement means.</td><td><Link href="/halls/control-plane/">Control plane</Link> · <Link href="/decisions/">Decision records</Link></td></tr>
+            <tr><td><b>Buffer pools & cache behavior</b></td><td>Working-set pressure, cache eviction, memory budgets and interference between concurrent model-serving workloads.</td><td><Link href="/halls/inference/">Inference & serving</Link> · <Link href="/labs/kv-cache/">KV-cache lab</Link></td></tr>
+            <tr><td><b>Transactions & constraints</b></td><td>Safe financial reconciliation, order placement, claims processing and human-approved agent actions.</td><td><Link href="/patterns/">Workflow patterns</Link> · <Link href="/capstones/">End-to-end capstones</Link></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     {TRACK_META.map((track) => {
       const courses = COURSE_META.filter((c) => c.trackId === track.id);
       const lessons = CATALOG.filter((l) => l.trackId === track.id);
@@ -85,17 +115,29 @@ export default function InternalsIndexClient() {
       </div>
     </div>
 
-    <div className="section">
-      <span className="kicker reveal">Where this meets the halls</span>
-      <h2 className="sect reveal">Why a design dojo teaches databases</h2>
+    <section className="section reveal" aria-labelledby="internals-next">
+      <span className="kicker">Put the mechanism to work</span>
+      <h2 className="sect" id="internals-next">Continue into the rest of the learning journey</h2>
+      <p className="lede" style={{ fontSize: 16 }}>Choose the next destination based on the engineering question you are trying to answer.</p>
       <div className="grid g3" style={{ marginTop: 18 }}>
-        {([["🪢", "Idempotency & retries", "WAL commit ordering and the write-ahead contract are the same discipline as operation keys: log the intent before the effect.", "/halls/idempotency/"],
-          ["🔥", "Inference & serving", "Buffer-pool eviction and cache working-set math are the KV-cache problem wearing different clothes.", "/halls/inference/"],
-          ["🧭", "Retrieval & memory", "Index-only scans and visibility maps are what a vector index must also solve: consistency between index and store.", "/halls/retrieval/"]] as [string, string, string, string][]).map(([ic, t, d, href]) => (
-          <div className="card reveal" key={t}><div className="ic" style={{ fontSize: 20 }}>{ic}</div><h3><Link href={href}>{t}</Link></h3><p>{d}</p></div>
+        {([[
+          "🧭", "Retrieval & memory", "Understand chunk stores, vector indexes, metadata filters, freshness and permission-aware retrieval.", "/halls/retrieval/", "Architecture hall"
+        ], [
+          "⚡", "Inference & serving", "Connect working sets, memory pressure, batching, caching and latency budgets to serving design.", "/halls/inference/", "Architecture hall"
+        ], [
+          "🔁", "Idempotency & retries", "Apply transaction boundaries, durable state and safe retries to tools and multi-step workflows.", "/halls/idempotency/", "Architecture hall"
+        ], [
+          "🧪", "Hands-on labs", "Experiment with cache sizing, token costs and system behavior using interactive calculators.", "/labs/", "Experiment"
+        ], [
+          "🧯", "Failure drills", "Practice diagnosing stale reads, contention, retries, queue pressure and partial failure.", "/drills/", "Practice"
+        ], [
+          "🏗️", "Capstone designs", "Bring data, models, workflows, evaluation, security and operations together in a complete design.", "/capstones/", "Integrate"
+        ]] as [string, string, string, string, string][]).map(([ic, title, desc, href, type]) => (
+          <article className="card reveal" key={title}><div className="ic" style={{ fontSize: 20 }}>{ic}</div><span className="kicker">{type}</span><h3><Link href={href}>{title}</Link></h3><p>{desc}</p><Link href={href}>Continue →</Link></article>
         ))}
       </div>
-    </div>
+      <p className="muted small" style={{ marginTop: 16 }}>Need a term explained? Open the <Link href="/glossary/">glossary</Link>. Want to compare an architectural choice? Visit the <Link href="/arena/">trade-off arena</Link> or browse <Link href="/patterns/">use-case patterns</Link>.</p>
+    </section>
     <Pager prev={["/halls/", "Nine halls"]} next={["/grading/", "The grading hall"]} />
   </>;
 }
