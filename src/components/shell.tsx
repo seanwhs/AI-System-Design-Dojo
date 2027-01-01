@@ -8,20 +8,19 @@ import { useProgress, BELTS } from "@/lib/progress";
 import { beltProgress } from "@/lib/belts";
 import { buildSearchIndex, searchEntries, type SearchEntry } from "@/lib/search-index";
 
-const NAV = [
+const PRIMARY_NAV = [
   ["/", "Home"],
   ["/foundations/", "Foundations"],
   ["/halls/", "Nine Halls"],
   ["/labs/", "Labs"],
   ["/drills/", "Drills"],
   ["/capstones/", "Capstones"],
-  ["/decisions/", "Decisions"],
-  ["/arena/", "Arena"],
-  ["/patterns/", "Use cases"],
-  ["/glossary/", "Glossary"],
-  ["/grading/", "Grading"],
-  ["/internals/", "Internals"],
-  ["/about/", "About"],
+] as const;
+
+const EXPLORE_GROUPS = [
+  { title: "Design & decide", links: [["/patterns/", "Use-case patterns", "Architecture recipes by problem"], ["/decisions/", "Decision records", "Trade-offs and reference decisions"], ["/arena/", "Trade-off arena", "Compare competing approaches"]] },
+  { title: "Learn & reference", links: [["/glossary/", "Glossary", "Concepts and terminology"], ["/internals/", "Data internals", "Animated technical deep dives"], ["/grading/", "Grading hall", "Quizzes and knowledge checks"]] },
+  { title: "About the academy", links: [["/about/", "About", "How the academy is designed"]] },
 ] as const;
 
 /* ---------- belt chip ---------- */
@@ -147,10 +146,24 @@ export default function Shell({ children }: { children: ReactNode }) {
           <span>AI Design System Dojo<span className="sub">first principles → production</span></span>
         </Link>
         <nav className="topnav" aria-label="Primary">
-          {NAV.map(([href, label]) => {
+          {PRIMARY_NAV.map(([href, label]) => {
             const on = href === "/" ? path === "/" : path.startsWith(href.replace(/\/$/, ""));
             return <Link key={href} href={href} className={on ? "on" : ""} aria-current={on ? "page" : undefined}>{label}</Link>;
           })}
+          <details className={`nav-explore${EXPLORE_GROUPS.some((group) => group.links.some(([href]) => path.startsWith(href.replace(/\/$/, "")))) ? " has-active" : ""}`}>
+            <summary aria-label="Explore more sections">Explore <span aria-hidden="true">⌄</span></summary>
+            <div className="nav-mega" role="region" aria-label="More sections">
+              {EXPLORE_GROUPS.map((group) => <section className="nav-mega-group" key={group.title}>
+                <h2>{group.title}</h2>
+                {group.links.map(([href, label, description]) => {
+                  const on = path.startsWith(href.replace(/\/$/, ""));
+                  return <Link key={href} href={href} className={on ? "on" : ""} aria-current={on ? "page" : undefined}>
+                    <strong>{label}</strong><small>{description}</small>
+                  </Link>;
+                })}
+              </section>)}
+            </div>
+          </details>
         </nav>
         <div className="top-actions">
           <button className="searchbtn" onClick={() => setSearchOpen(true)} aria-label="Search the site">🔎 <span className="kbd">⌘K</span></button>
