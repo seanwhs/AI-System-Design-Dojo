@@ -1,7 +1,6 @@
 # AI Design System Dojo — merged edition
 
-A static study academy that takes you from *“what is AI, really?”* to *designing production AI systems
-that fail safely*. It merges two lineages into one continuous, belt-tracked path:
+A static study academy that takes you from *“what is AI, really?”* to designing production AI systems that fail safely. It connects AI literacy to architecture, evidence, security, reliability, governance and unit economics—with hands-on practice throughout. It merges two lineages into one continuous, belt-tracked path:
 
 - **AI Literacy Lab** (white → green belts) — the SEAME strands, rules vs learning, k-NN, the
   engine-model-application stack, bias mechanisms, the confusion matrix and the accuracy trap, privacy
@@ -81,7 +80,7 @@ run in CI. PRs welcome — with prose, not marketing.
 
 ## Expanded use-case architecture cookbook
 
-The `/patterns/` route adds a searchable, domain-filtered architecture cookbook with 28 practical patterns spanning:
+The `/patterns/` route adds a searchable, domain-filtered architecture cookbook with 40 practical patterns spanning:
 
 - Enterprise knowledge work, support copilots, document intake and contract review
 - Commerce discovery and personalized onboarding
@@ -102,3 +101,12 @@ The references page now includes recent architecture guidance from AWS, Google C
 ### New route
 
 - `/patterns/` — searchable architecture cookbook; filter by domain or search across use cases, flows, controls and examples.
+
+
+## 2027 academy and homepage refresh
+
+The homepage now presents a responsive six-stage learning journey (understand → architect → prove → contain risk → operate → make trade-offs), with dedicated entry points for Foundations, the nine halls and Architecture Decision Records. The hero layout is rebuilt as a two-column editorial introduction plus a journey map; its actions wrap safely on narrow screens, and the Decision Records route is a first-class hero action. Below the hero, four learning outcomes explain the academy’s progression from conceptual understanding to dependable operations.
+
+The architecture cookbook now contains **40 use-case patterns across 14 domains**, including clinical documentation, medical evidence synthesis, KYC investigation, financial close, citizen-service navigation, formative tutoring, rights-aware content transformation, predictive maintenance, regulatory change monitoring, federated enterprise search, API integration building and returns/warranty triage. Search now includes failure modes and outcome measures. The page adds a reusable production design-review sequence and an example evaluation contract for permission-aware enterprise assistants.
+
+The research shelf now includes the NIST Generative AI Profile, OWASP LLM Application Top 10 (2025), OWASP GenAI resources, and current practitioner material on agent delivery and multi-agent research. These are guidance and research inputs—not claims that a particular implementation is compliant or safe. See `/references/` for annotations and source links.
