@@ -114,8 +114,17 @@ The research shelf now includes the NIST Generative AI Profile, OWASP LLM Applic
 
 ## 2027 experience and curriculum update
 
-The homepage now uses a clearer learning promise—understand AI, then engineer systems people can trust—and a dedicated Decision Records action with a compact explanation of what learners will find. The primary navigation moves to a second full-width row on wide-but-constrained desktop viewports, preventing the final navigation links from being clipped between the wordmark and utility controls. Hero actions wrap deliberately at narrow widths.
+The homepage now uses a clearer learning promise—understand AI, then engineer systems people can trust—and a focused two-action hero (Start learning and Explore the nine halls); the Decision Records CTA has been removed from the hero while the full decision-records content remains available through site navigation and contextual links. The primary navigation moves to a second full-width row on wide-but-constrained desktop viewports, preventing the final navigation links from being clipped between the wordmark and utility controls. Hero actions wrap deliberately at narrow widths.
 
 The architecture cookbook now includes additional worked patterns for meeting intelligence, claims evidence triage, visual quality inspection, supplier due diligence, proposal generation, multilingual content operations, accessibility remediation, public-service correspondence and model/prompt release management. These additions emphasize evidence lineage, permission boundaries, human approval, operational measures and explicit failure modes.
 
 The reference library has also been extended with current OWASP RAG pipeline security guidance and agent control-plane / graduated-autonomy resources. See `/references/` for the annotated reading list.
+
+
+## 2027 mission-led learning update
+
+The hero now keeps its primary actions focused on starting the curriculum and exploring the nine halls. The Decision Records action has been removed from the hero CTA row; the decision-records route, navigation destination and chapter cross-links remain intact. A new mission-led section offers four practical entry paths: ground an enterprise assistant, automate a business workflow, harden a system before launch, and make a system production-ready.
+
+The searchable architecture cookbook adds eight worked patterns: prior-authorization evidence packaging, clinical inbox/results routing, inventory exception resolution, security alert investigation, natural-language data product discovery, returns-fraud review, API integration implementation and policy exception workflows. These entries make explicit the boundary between model-generated analysis and authoritative systems, approval, deterministic policy enforcement and accountable human decisions.
+
+The research shelf adds production architecture and reliability guidance from AWS and Google Cloud, including modular decomposition, reliability objectives, governed agent loops, adversarial hardening and feedback operations. See `/references/` for annotated source links.

@@ -8,7 +8,6 @@ const BEYOND: [string, string, string, string][] = [
   ["🧪", "Live labs", "k-NN playground, bias simulator, threshold explorer, rule chatbot, 12 calculators, KV-cache math", "/labs/"],
   ["🚨", "Incident drills", "Five scored postmortems: retry storms, grounding regressions, contradictions, drift, overload", "/drills/"],
   ["🏗️", "Capstones", "Nine invented briefs with constraints, graded criteria and reference decisions", "/capstones/"],
-  ["📜", "Decision records", "Sixteen ADRs with the alternatives that lost and the pains each choice accepted", "/decisions/"],
   ["⚔️", "Trade-off arena", "Sixteen standoffs — RAG vs fine-tuning, shadow vs canary — with the boundary to measure", "/arena/"],
   ["🧩", "Use-case patterns", "49 searchable architecture recipes across 25+ domains, from healthcare and finance to public services, industry, developer platforms and enterprise operations", "/patterns/"],
   ["🎞️", "Data internals", "Animated database lessons: B-tree splits, WAL recovery, MVCC, buffer pools — see the data move", "/internals/"],
@@ -32,11 +31,10 @@ export default function Home() {
             <span className="hero-badge"><span className="dot" />Foundations → production · one continuous learning path</span>
             <p className="hero-eyebrow">Understand the intelligence. Engineer the system.</p>
             <h1>Understand AI. <span className="grad">Engineer systems</span> people can trust.</h1>
-            <p className="lede">Start with “what is AI, really?” and work your way to production systems that fail safely. Learn how machines learn, then design systems that retrieve evidence, use tools responsibly, prove their behavior, protect people and data, and remain reliable and economically sustainable in the real world.</p>
+            <p className="lede">Go from “what is AI, really?” to designing production systems that fail safely. Learn how machines learn, then put them to work with the retrieval, evaluation, security, governance, reliability and economic discipline real-world systems demand.</p>
             <div className="btnrow hero-actions">
               <Link className="btn primary" href="/foundations/">🥋 Start learning</Link>
               <Link className="btn ghost" href="/halls/">Explore the nine halls</Link>
-              <Link className="btn decision-cta" href="/decisions/"><span aria-hidden="true">📜</span><span><strong>Decision records</strong><small>See the trade-offs behind the architecture</small></span><span aria-hidden="true">→</span></Link>
             </div>
             <div className="hero-proof"><span>● No account required</span><span>● Hands-on labs</span><span>● Learn at your pace</span></div>
           </div>
@@ -84,6 +82,18 @@ export default function Home() {
       <p className="lede reveal" style={{ fontSize: 16.5 }}>Each hall pairs a tight lesson plan with a long-form chapter: key terms,
         worked examples, named patterns and anti-patterns, interview questions with their traps, and takeaways.</p>
       <HallsGrid />
+    </div>
+
+    <div className="section mission-section">
+      <span className="kicker reveal">Choose a mission</span>
+      <h2 className="sect reveal">Learn through the system you want to build</h2>
+      <p className="lede reveal" style={{fontSize:16.5}}>Start from a concrete engineering problem. Each route connects the relevant concepts, architecture patterns, hands-on exercises and production failure modes—so learning feels like solving a real design brief.</p>
+      <div className="grid g4" style={{marginTop:24}}>
+        <div className="card reveal"><div className="ic">📚</div><h3><Link href="/patterns/">Ground an enterprise assistant</Link></h3><p>Identity-aware retrieval, hybrid search, reranking, citations, freshness, deletion and prompt-injection containment.</p><div className="chips"><span className="chip">RAG</span><span className="chip">ACLs</span><span className="chip">Evaluation</span></div></div>
+        <div className="card reveal"><div className="ic">🧰</div><h3><Link href="/patterns/">Automate a business workflow</Link></h3><p>Choose between rules, workflow orchestration and agents; define tool contracts, approvals, idempotency and recovery.</p><div className="chips"><span className="chip">Tools</span><span className="chip">Human control</span><span className="chip">Retries</span></div></div>
+        <div className="card reveal"><div className="ic">🛡️</div><h3><Link href="/drills/">Harden a system before launch</Link></h3><p>Threat-model untrusted content, test authorization boundaries, rehearse provider outages and prove safe degradation.</p><div className="chips"><span className="chip">Threat model</span><span className="chip">Resilience</span><span className="chip">Red team</span></div></div>
+        <div className="card reveal"><div className="ic">📈</div><h3><Link href="/capstones/">Make it production-ready</Link></h3><p>Define eval gates, SLOs, rollout strategy, incident ownership and cost per successful task.</p><div className="chips"><span className="chip">AgentOps</span><span className="chip">SLOs</span><span className="chip">Unit economics</span></div></div>
+      </div>
     </div>
 
     <div className="section">
